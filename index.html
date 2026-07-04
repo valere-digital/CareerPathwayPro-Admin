@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Pathway Pro — Staff Portal</title>
+<meta name="description" content="Career Pathway Pro Admin Portal — UCLWDB staff command center (interactive prototype).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+/* Career Pathway Pro — Design System tokens
+   Ported verbatim from the CPP design system (colors / typography / spacing).
+   Source: career-pathway-pro-design-system-94b9f8e1. */
+
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ---- Brand core ---- */
+  --cpp-red-600: #C6202C;   /* Primary Red — CTAs, alerts, key emphasis */
+  --cpp-red-700: #A5121D;   /* Red hover / pressed */
+  --cpp-red-500: #E23B47;   /* Red bright accent */
+  --cpp-red-100: #FBE2E4;   /* Red tint — badge / pill backgrounds */
+  --cpp-red-50:  #FDF1F2;   /* Red faint wash */
+
+  --cpp-blue-700: #1E3A78;  /* Blue pressed */
+  --cpp-blue-600: #294A95;  /* Primary Blue — brand, hero, active nav, links */
+  --cpp-blue-500: #3D63C0;  /* Blue bright */
+  --cpp-blue-100: #E3E9F5;  /* Blue tint — pill / highlight backgrounds */
+  --cpp-blue-50:  #F0F4FB;  /* Blue faint wash */
+
+  /* ---- Neutrals ---- */
+  --cpp-navy-900: #172230;  /* Dark Navy — headings, high-contrast text */
+  --cpp-navy-800: #22303F;  /* Dark surface alt */
+  --cpp-slate-600: #65758B; /* Slate Gray — secondary text, muted labels */
+  --cpp-slate-400: #94A2B5; /* Slate muted / placeholder */
+  --cpp-slate-200: #D7DEE7; /* Borders, dividers */
+  --cpp-slate-100: #E9EEF3; /* Subtle borders, track backgrounds */
+  --cpp-off-white: #FBFCFD; /* Page / canvas background */
+  --cpp-surface-tint: #F7FBFD; /* Cool near-white working surface */
+  --cpp-white: #FFFFFF;     /* Cards, panels, base surface */
+
+  /* ---- Semantic (gamification + status) ---- */
+  --cpp-green-600: #1E874B; /* Success, "On track", funding secured */
+  --cpp-green-100: #DDF1E5;
+  --cpp-amber-500: #E8A21E; /* Streak / rewards gold, warnings */
+  --cpp-amber-100: #FBEFD2;
+  --cpp-gold: #F2B705;      /* Streak flame / points accent */
+
+  /* ---- Semantic aliases ---- */
+  --color-bg: var(--cpp-off-white);
+  --color-surface: var(--cpp-white);
+  --color-surface-tint: var(--cpp-surface-tint);
+  --color-hero: var(--cpp-blue-600);
+
+  --text-heading: var(--cpp-navy-900);
+  --text-body: var(--cpp-navy-800);
+  --text-muted: var(--cpp-slate-600);
+  --text-faint: var(--cpp-slate-400);
+  --text-on-dark: var(--cpp-white);
+  --text-link: var(--cpp-blue-600);
+
+  --action-primary: var(--cpp-red-600);
+  --action-primary-hover: var(--cpp-red-700);
+  --action-brand: var(--cpp-blue-600);
+
+  --border-default: var(--cpp-slate-200);
+  --border-subtle: var(--cpp-slate-100);
+
+  --success: var(--cpp-green-600);
+  --warning: var(--cpp-amber-500);
+  --streak: var(--cpp-gold);
+
+  /* ---- Type ---- */
+  --font-display: 'Sora', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --text-display: 40px;
+  --text-h1: 32px;
+  --text-h2: 24px;
+  --text-h3: 20px;
+  --text-lg: 18px;
+  --text-base: 15px;
+  --text-sm: 13px;
+  --text-xs: 12px;
+  --text-micro: 11px;
+
+  --lh-tight: 1.15;
+  --lh-heading: 1.25;
+  --lh-body: 1.55;
+
+  --ls-eyebrow: 0.08em;
+  --ls-tight: -0.01em;
+
+  /* ---- Spacing (4px base) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---- Radii ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* ---- Shadows ---- */
+  --shadow-xs: 0 1px 2px rgba(23, 34, 48, 0.06);
+  --shadow-sm: 0 2px 6px rgba(23, 34, 48, 0.06);
+  --shadow-md: 0 6px 18px rgba(23, 34, 48, 0.08);
+  --shadow-lg: 0 16px 40px rgba(23, 34, 48, 0.12);
+  --shadow-hero: 0 20px 48px rgba(41, 74, 149, 0.28);
+
+  /* ---- Layout ---- */
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --content-max: 1200px;
+}
+
+/* Career Pathway Pro — Admin Portal
+   Hi-fi application styles. Built on the CPP design-system tokens (tokens.css).
+   Implements: Admin Portal Wireframes.dc.html */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--lh-body);
+  color: var(--text-body);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button { font-family: inherit; }
+a { color: var(--text-link); text-decoration: none; }
+
+/* Typography helpers */
+h1, h2, h3, h4 { font-family: var(--font-display); color: var(--text-heading); margin: 0; line-height: var(--lh-heading); }
+.eyebrow {
+  font-size: var(--text-micro);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.muted { color: var(--text-muted); }
+.faint { color: var(--text-faint); }
+
+/* ============================================================= *
+ *  BUTTONS — pill-shaped, exactly one red primary per view       *
+ * ============================================================= */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-family: var(--font-body); font-size: var(--text-sm); font-weight: var(--fw-semibold);
+  padding: 9px 18px; border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-default); background: var(--cpp-white); color: var(--text-body);
+  cursor: pointer; white-space: nowrap;
+  transition: transform .12s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+.btn:hover { border-color: var(--cpp-slate-400); }
+.btn:active { transform: scale(.97); }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--cpp-blue-100); }
+.btn .lucide { width: 16px; height: 16px; }
+
+.btn--primary { background: var(--action-primary); border-color: var(--action-primary); color: #fff; }
+.btn--primary:hover { background: var(--action-primary-hover); border-color: var(--action-primary-hover); }
+.btn--brand { background: var(--action-brand); border-color: var(--action-brand); color: #fff; }
+.btn--brand:hover { background: var(--cpp-blue-700); border-color: var(--cpp-blue-700); }
+.btn--ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+.btn--ghost:hover { background: var(--cpp-slate-100); border-color: transparent; color: var(--text-body); }
+.btn--sm { padding: 6px 13px; font-size: var(--text-xs); }
+.btn--lg { padding: 12px 24px; font-size: var(--text-base); }
+.btn--block { width: 100%; }
+.btn[disabled], .btn.is-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
+
+/* Select-styled pill (workspace / dropdown look) */
+.pill-select {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: var(--text-xs); font-weight: var(--fw-medium); color: var(--text-body);
+  border: 1.5px solid var(--border-default); border-radius: var(--radius-sm);
+  padding: 7px 12px; background: var(--color-surface-tint); cursor: pointer;
+  transition: border-color .12s ease;
+}
+.pill-select:hover { border-color: var(--cpp-slate-400); }
+.pill-select .lucide { width: 14px; height: 14px; color: var(--text-muted); }
+.pill-select--accent { border-color: var(--cpp-blue-600); color: var(--cpp-blue-600); }
+.pill-select--accent .lucide { color: var(--cpp-blue-600); }
+
+/* ============================================================= *
+ *  CHIPS / BADGES                                                *
+ * ============================================================= */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: var(--text-micro); font-weight: var(--fw-medium);
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  background: var(--cpp-blue-100); color: var(--cpp-blue-600); border: 1px solid #dbe1ec;
+}
+.chip .lucide { width: 12px; height: 12px; }
+.chip--neutral { background: var(--cpp-slate-100); color: var(--text-muted); border-color: var(--cpp-slate-200); }
+.chip--ok { background: var(--cpp-green-100); color: var(--cpp-green-600); border-color: #c9e7d5; }
+.chip--warn { background: var(--cpp-red-100); color: var(--cpp-red-600); border-color: #f6cfd1; }
+.chip--gold { background: var(--cpp-amber-100); color: #8a6a06; border-color: #f2e2ac; }
+.chip--role { background: #e7ecf6; color: var(--cpp-blue-600); border-color: #cdd9ee; font-weight: var(--fw-semibold); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+
+/* ============================================================= *
+ *  CARDS                                                         *
+ * ============================================================= */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.card--pad { padding: var(--space-5); }
+.card--flush { padding: 0; overflow: hidden; }
+.card--accent-warn { border-color: #f0d9b8; }
+.card__accent-top { height: 4px; border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg); }
+
+/* ============================================================= *
+ *  INPUTS                                                        *
+ * ============================================================= */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label, .field-label {
+  font-size: var(--text-xs); font-weight: var(--fw-semibold); color: var(--text-muted);
+}
+.input, .select, textarea.input {
+  width: 100%; height: 40px; padding: 0 13px;
+  font-family: var(--font-body); font-size: var(--text-sm); color: var(--text-body);
+  background: var(--color-surface); border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-md); outline: none;
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+textarea.input { height: auto; min-height: 64px; padding: 10px 13px; line-height: 1.5; resize: vertical; }
+.input::placeholder { color: var(--text-faint); }
+.input:focus, .select:focus, textarea.input:focus { border-color: var(--cpp-blue-500); box-shadow: 0 0 0 3px var(--cpp-blue-100); }
+.select { -webkit-appearance: none; appearance: none; background-image: none; cursor: pointer; }
+.select-wrap { position: relative; }
+.select-wrap .lucide { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-muted); pointer-events: none; }
+
+/* Search input with leading icon */
+.search { position: relative; flex: 1; max-width: 360px; }
+.search .lucide { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-faint); }
+.search .input { padding-left: 36px; border-radius: var(--radius-pill); background: var(--color-surface-tint); }
+
+/* Checkbox */
+.check { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; font-size: var(--text-sm); color: var(--text-body); }
+.check__box {
+  width: 18px; height: 18px; border: 1.6px solid var(--cpp-slate-400); border-radius: 5px;
+  display: flex; align-items: center; justify-content: center; flex: none; color: #fff;
+  transition: background .12s ease, border-color .12s ease;
+}
+.check__box .lucide { width: 12px; height: 12px; opacity: 0; }
+.check.is-on .check__box { background: var(--cpp-blue-600); border-color: var(--cpp-blue-600); }
+.check.is-on .check__box .lucide { opacity: 1; }
+
+/* ============================================================= *
+ *  TABLES                                                        *
+ * ============================================================= */
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.table thead th {
+  text-align: left; font-size: var(--text-micro); font-weight: var(--fw-semibold);
+  letter-spacing: .04em; text-transform: uppercase; color: var(--text-faint);
+  padding: 11px 16px; background: var(--color-surface-tint); border-bottom: 1px solid var(--border-subtle);
+}
+.table tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); color: var(--text-body); vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: none; }
+.table tbody tr.is-clickable { cursor: pointer; transition: background .12s ease; }
+.table tbody tr.is-clickable:hover { background: var(--cpp-blue-50); }
+.table tbody tr.is-selected { background: var(--cpp-blue-50); box-shadow: inset 3px 0 0 var(--cpp-blue-600); }
+.table td .strong { font-weight: var(--fw-semibold); color: var(--text-heading); }
+.table td.dim { color: var(--text-faint); }
+.table .chev { color: var(--text-faint); }
+
+/* ============================================================= *
+ *  KPI / STAT TILES                                             *
+ * ============================================================= */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+.stat {
+  background: var(--color-surface); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 16px 18px;
+}
+.stat__val { font-family: var(--font-display); font-weight: var(--fw-bold); font-size: 30px; line-height: 1; color: var(--text-heading); margin: 8px 0 4px; }
+.stat__val--green { color: var(--cpp-green-600); }
+.stat__val--red { color: var(--cpp-red-600); }
+.stat__foot { font-size: var(--text-xs); color: var(--text-muted); }
+
+/* Progress bar */
+.progress { height: 9px; border-radius: 5px; background: var(--cpp-slate-100); overflow: hidden; }
+.progress__fill { height: 100%; border-radius: 5px; background: var(--cpp-blue-600); width: 0; transition: width .5s ease-out; }
+.progress__fill--green { background: var(--cpp-green-600); }
+.progress__fill--gold { background: var(--cpp-gold); }
+
+/* ============================================================= *
+ *  LAYOUT PRIMITIVES                                             *
+ * ============================================================= */
+.row { display: flex; gap: var(--space-3); align-items: center; }
+.row--between { justify-content: space-between; }
+.row--wrap { flex-wrap: wrap; }
+.row--top { align-items: flex-start; }
+.grow { flex: 1; }
+.stack { display: flex; flex-direction: column; }
+.gap-2 { gap: var(--space-2); } .gap-3 { gap: var(--space-3); } .gap-4 { gap: var(--space-4); }
+.note {
+  font-size: var(--text-xs); line-height: 1.6; color: var(--text-muted);
+  background: var(--color-surface-tint); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); padding: 10px 13px;
+}
+.note--info { border-left: 3px solid var(--cpp-blue-600); }
+
+/* ============================================================= *
+ *  AUTH SCREENS                                                  *
+ * ============================================================= */
+.auth {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px;
+  background:
+    radial-gradient(1100px 520px at 15% -10%, rgba(41,74,149,.10), transparent 60%),
+    radial-gradient(900px 480px at 110% 110%, rgba(198,32,44,.06), transparent 55%),
+    var(--color-bg);
+}
+.auth__card {
+  width: 100%; max-width: 400px; background: var(--color-surface);
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg); padding: 34px 32px;
+  display: flex; flex-direction: column; gap: 15px;
+}
+.auth__brand { display: flex; align-items: center; gap: 9px; font-family: var(--font-display); font-weight: var(--fw-bold); font-size: 15px; color: var(--text-heading); }
+.auth h1 { font-size: 22px; }
+.auth__sub { font-size: var(--text-sm); color: var(--text-muted); margin: -6px 0 2px; }
+.auth__steps { display: flex; gap: 5px; }
+.auth__steps span { flex: 1; height: 5px; border-radius: 999px; background: var(--cpp-slate-100); }
+.auth__steps span.done { background: var(--cpp-green-600); }
+.auth__steps span.on { background: var(--cpp-blue-600); }
+.auth__divider { border: none; border-top: 1.5px dashed var(--border-subtle); margin: 4px 0; }
+
+.brand-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--cpp-blue-600); position: relative; flex: none; }
+.brand-mark::after { content: ""; position: absolute; right: 3px; bottom: 3px; width: 8px; height: 8px; background: var(--cpp-red-600); border-radius: 2px; }
+
+/* password strength meter */
+.pw-meter { display: flex; gap: 5px; }
+.pw-meter span { flex: 1; height: 6px; border-radius: 999px; background: var(--cpp-slate-100); transition: background .2s ease; }
+
+/* OTP code inputs */
+.otp { display: flex; gap: 8px; justify-content: center; }
+.otp input {
+  width: 42px; height: 48px; text-align: center; font-size: 20px; font-weight: var(--fw-semibold);
+  font-family: var(--font-display); color: var(--text-heading);
+  border: 1.5px solid var(--border-default); border-radius: var(--radius-md); background: var(--color-surface-tint); outline: none;
+}
+.otp input:focus { border-color: var(--cpp-blue-500); box-shadow: 0 0 0 3px var(--cpp-blue-100); background: #fff; }
+
+.qr { width: 132px; height: 132px; align-self: center; border-radius: var(--radius-md); border: 1.5px solid var(--border-default); background: #fff; display: block; }
+.form-error { font-size: var(--text-xs); color: var(--cpp-red-600); background: var(--cpp-red-50); border: 1px solid #f6cfd1; border-radius: var(--radius-md); padding: 9px 12px; }
+
+/* ============================================================= *
+ *  APP SHELL                                                     *
+ * ============================================================= */
+.app { display: grid; grid-template-columns: var(--sidebar-width) 1fr; min-height: 100vh; }
+
+.sidebar {
+  background: var(--color-surface); border-right: 1px solid var(--border-subtle);
+  padding: 16px 12px; display: flex; flex-direction: column; gap: 3px; position: sticky; top: 0; height: 100vh;
+}
+.sidebar__brand { display: flex; align-items: center; gap: 9px; font-family: var(--font-display); font-weight: var(--fw-bold); font-size: 14px; color: var(--text-heading); padding: 6px 8px 16px; white-space: nowrap; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  font-size: var(--text-sm); font-weight: var(--fw-medium); color: var(--text-muted);
+  padding: 9px 11px; border-radius: var(--radius-md); border: none; background: transparent; cursor: pointer;
+  transition: background .12s ease, color .12s ease;
+}
+.nav-item .lucide { width: 18px; height: 18px; flex: none; }
+.nav-item .nav-lbl { flex: 1; }
+.nav-item .nav-rbac { font-size: 8.5px; font-weight: var(--fw-semibold); letter-spacing: .03em; color: var(--text-faint); font-family: ui-monospace, monospace; }
+.nav-item:hover { background: var(--cpp-slate-100); color: var(--text-body); }
+.nav-item.is-active { background: var(--cpp-blue-600); color: #fff; }
+.nav-item.is-active .nav-rbac { color: rgba(255,255,255,.7); }
+.nav-item.is-locked .nav-lbl::after { content: " ●"; color: var(--cpp-red-600); font-size: 8px; vertical-align: middle; }
+.nav-item[disabled] { opacity: .4; cursor: not-allowed; }
+.sidebar__account { margin-top: auto; position: relative; }
+.sidebar__role {
+  border-top: 1px solid var(--border-subtle); padding-top: 12px;
+  display: flex; align-items: center; gap: 9px; font-size: var(--text-xs); color: var(--text-muted);
+}
+.sidebar__role b { display: block; color: var(--text-heading); font-size: var(--text-xs); }
+.sidebar__role-text { flex: 1; min-width: 0; text-align: left; }
+/* clickable account trigger */
+.profile-trigger { width: 100%; background: transparent; border: none; border-top: 1px solid var(--border-subtle); cursor: pointer; border-radius: 0 0 var(--radius-md) var(--radius-md); transition: background .12s ease; }
+.profile-trigger:hover, .profile-trigger.is-open { background: var(--cpp-slate-100); }
+.profile-caret { width: 15px; height: 15px; color: var(--text-faint); transition: transform .15s ease; flex: none; }
+.profile-trigger.is-open .profile-caret { transform: rotate(180deg); }
+
+/* account dropdown popover (opens upward from bottom-left) */
+.menu-scrim { position: fixed; inset: 0; z-index: 55; }
+.profile-menu {
+  position: fixed; left: 12px; bottom: 66px; width: 224px; z-index: 60;
+  background: var(--color-surface); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-lg); overflow: hidden; transform-origin: bottom left;
+}
+.profile-menu.anim { animation: pop .16s ease; }
+.profile-menu__head { padding: 12px 13px; border-bottom: 1px solid var(--border-subtle); display: flex; gap: 9px; align-items: flex-start; }
+.profile-menu__head b { display: block; font-family: var(--font-body); font-size: 13px; font-weight: var(--fw-semibold); color: var(--text-heading); }
+.profile-menu__head span { display: block; font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-list { padding: 5px; }
+.menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  border: none; background: transparent; cursor: pointer; padding: 8px 9px; border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 13px; color: var(--text-body); transition: background .12s ease;
+}
+.menu-item:hover { background: var(--cpp-slate-100); }
+.menu-item .lucide { width: 16px; height: 16px; color: var(--text-muted); flex: none; }
+.menu-item--danger { color: var(--cpp-red-600); }
+.menu-item--danger:hover { background: var(--cpp-red-50); }
+.menu-item--danger .lucide { color: var(--cpp-red-600); }
+.menu-sep { height: 1px; background: var(--border-subtle); margin: 4px 6px; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--cpp-blue-100); color: var(--cpp-blue-600); display: flex; align-items: center; justify-content: center; font-weight: var(--fw-bold); font-size: 12px; flex: none; }
+.avatar--sm { width: 26px; height: 26px; font-size: 11px; }
+.avatar--lg { width: 44px; height: 44px; font-size: 16px; }
+
+.main-wrap { display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  height: var(--topbar-height); border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; gap: 12px; padding: 0 24px; background: var(--color-surface);
+  position: sticky; top: 0; z-index: 20;
+}
+.icon-btn {
+  width: 38px; height: 38px; border-radius: var(--radius-md); border: 1.5px solid var(--border-default);
+  background: var(--color-surface-tint); color: var(--text-muted); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; position: relative; flex: none;
+  transition: border-color .12s ease, color .12s ease;
+}
+.icon-btn:hover { border-color: var(--cpp-slate-400); color: var(--text-body); }
+.icon-btn .lucide { width: 18px; height: 18px; }
+.icon-btn__dot { position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--cpp-red-600); border: 1.5px solid var(--color-surface); }
+
+.main { padding: 26px 30px; background: var(--color-bg); flex: 1; min-width: 0; }
+.main__inner { max-width: var(--content-max); margin: 0 auto; }
+.page-head { margin-bottom: 20px; }
+.page-head h1 { font-size: 26px; }
+.page-head .page-sub { font-size: var(--text-sm); color: var(--text-muted); margin-top: 3px; }
+.breadcrumb { font-size: var(--text-xs); color: var(--text-muted); margin-bottom: 10px; }
+.breadcrumb a { color: var(--text-muted); }
+.breadcrumb b { color: var(--cpp-blue-600); }
+
+/* generic grids */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.grid-side { display: grid; gap: var(--space-4); }
+
+/* filter chip strip */
+.filter-strip { display: flex; flex-wrap: wrap; gap: 7px; }
+.filter-chip {
+  font-size: var(--text-xs); font-weight: var(--fw-medium); padding: 5px 12px; border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-default); background: var(--color-surface); color: var(--text-muted); cursor: pointer;
+  transition: all .12s ease;
+}
+.filter-chip:hover { border-color: var(--cpp-slate-400); }
+.filter-chip.is-on { background: var(--cpp-blue-600); border-color: var(--cpp-blue-600); color: #fff; }
+
+/* mini queue / list item */
+.queue-item { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; background: var(--color-surface); }
+.queue-item + .queue-item { margin-top: 9px; }
+
+/* image / chart placeholder — hi-fi faux chart */
+.chart {
+  border-radius: var(--radius-md); background: linear-gradient(180deg, var(--cpp-blue-50), var(--color-surface-tint));
+  border: 1px solid var(--border-subtle); display: flex; align-items: flex-end; gap: 6px; padding: 14px; overflow: hidden;
+}
+.chart__bar { flex: 1; border-radius: 5px 5px 0 0; background: var(--cpp-blue-500); opacity: .85; min-height: 8px; }
+.chart__bar--red { background: var(--cpp-red-500); }
+.chart__bar--green { background: var(--cpp-green-600); }
+.chart__bar--muted { background: var(--cpp-slate-200); }
+
+/* KV pairs */
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+.kv .k { font-size: 9px; }
+.kv .v { font-size: var(--text-sm); color: var(--text-body); margin-top: 2px; }
+
+/* ============================================================= *
+ *  DRAWER (side panel — program editor)                          *
+ * ============================================================= */
+.drawer-scrim {
+  position: fixed; inset: 0; background: rgba(23,34,48,.42); z-index: 60;
+  display: flex; justify-content: flex-end; opacity: 1;
+}
+.drawer-scrim.anim { animation: fade .18s ease; }
+.drawer {
+  width: 440px; max-width: 92vw; height: 100%; background: var(--color-surface);
+  box-shadow: var(--shadow-lg); display: flex; flex-direction: column;
+}
+.drawer.anim { animation: slidein .22s ease; }
+.drawer__head { padding: 20px 22px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: flex-start; justify-content: space-between; }
+.drawer__body { padding: 20px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.drawer__foot { padding: 16px 22px; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* ============================================================= *
+ *  MODAL (consent)                                              *
+ * ============================================================= */
+.modal-scrim {
+  position: fixed; inset: 0; background: rgba(23,34,48,.45); backdrop-filter: blur(1px);
+  z-index: 70; display: flex; align-items: center; justify-content: center; padding: 24px;
+  opacity: 1;
+}
+.modal-scrim.anim { animation: fade .18s ease; }
+.modal {
+  width: 100%; max-width: 460px; background: var(--color-surface);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden;
+  opacity: 1;
+}
+.modal-scrim.anim .modal { animation: pop .2s ease; }
+.modal__body { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.consent-check {
+  border: 1.5px solid var(--border-subtle); border-radius: var(--radius-md); padding: 11px 13px;
+  display: flex; align-items: center; gap: 10px; cursor: pointer; transition: border-color .12s ease, background .12s ease;
+}
+.consent-check.is-locked { cursor: default; }
+.consent-check.is-on { border-color: var(--cpp-blue-600); background: var(--cpp-blue-50); }
+.consent-quote { font-size: var(--text-sm); line-height: 1.55; color: var(--text-body); }
+
+/* ============================================================= *
+ *  TOASTS                                                        *
+ * ============================================================= */
+.toast-wrap { position: fixed; right: 22px; bottom: 22px; z-index: 90; display: flex; flex-direction: column; gap: 10px; }
+.toast {
+  display: flex; align-items: center; gap: 10px; min-width: 260px; max-width: 380px;
+  background: var(--cpp-navy-900); color: #fff; padding: 12px 15px; border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg); font-size: var(--text-sm); opacity: 1;
+}
+.toast.anim { animation: toastin .22s ease; }
+.toast .lucide { width: 17px; height: 17px; flex: none; }
+.toast--ok .lucide { color: #6ee7a8; }
+.toast--info .lucide { color: #8fb3ff; }
+.toast.leaving { animation: toastout .2s ease forwards; }
+
+/* role switcher (demo utility) */
+.rolebar {
+  display: flex; align-items: center; gap: 8px; font-size: var(--text-xs); color: var(--text-muted);
+}
+.rolebar .select { height: 34px; width: auto; padding: 0 30px 0 12px; font-weight: var(--fw-medium); }
+
+/* empty state */
+.empty { text-align: center; padding: 44px 20px; color: var(--text-muted); }
+.empty .lucide { width: 34px; height: 34px; color: var(--cpp-slate-400); margin-bottom: 10px; }
+
+/* ============================================================= *
+ *  ANIMATIONS                                                   *
+ * ============================================================= */
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slidein { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes toastin { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes toastout { to { transform: translateY(10px); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 1s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ============================================================= *
+ *  RESPONSIVE                                                   *
+ * ============================================================= */
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: fixed; left: 0; top: 0; z-index: 50; transform: translateX(-100%); transition: transform .2s ease; width: 240px; }
+  .sidebar.is-open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+  .menu-toggle { display: inline-flex !important; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2 { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr !important; }
+}
+.menu-toggle { display: none; }
+@media (min-width: 901px) { .sidebar__scrim { display: none; } }
+.sidebar__scrim { position: fixed; inset: 0; background: rgba(23,34,48,.4); z-index: 45; }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+/* Career Pathway Pro — Admin Portal
+   Sample data store. Realistic UCLWDB / Putnam County workforce data.
+   Privacy-first: no SSN / financial-account / medical fields anywhere. */
+
+window.CPP = window.CPP || {};
+
+CPP.roles = {
+  SA: { key: 'SA', name: 'Super Admin',       short: 'SA', desc: 'Project leadership · full privileges' },
+  PA: { key: 'PA', name: 'Program Admin',     short: 'PA', desc: 'Regional manager · programs & services' },
+  CM: { key: 'CM', name: 'Case Manager',      short: 'CM', desc: 'Frontline staff · participant queues' },
+  AN: { key: 'AN', name: 'Reporting Analyst', short: 'AN', desc: 'Compliance staff · data extracts' },
+};
+
+/* Navigation modules, with the RBAC roles allowed to see each one.
+   landing = default route the role lands on. */
+CPP.nav = [
+  { id: 'dashboard',  label: 'Dashboard',              icon: 'layout-dashboard', roles: ['SA','PA','CM','AN'], rbac: 'ALL' },
+  { id: 'participants', label: 'Participant Directory', icon: 'users',           roles: ['SA','CM','AN'],      rbac: 'SA·CM·AN' },
+  { id: 'referrals',  label: 'Referral Queue',         icon: 'git-branch',       roles: ['SA','CM'],           rbac: 'SA·CM' },
+  { id: 'programs',   label: 'Program & Service',      icon: 'graduation-cap',   roles: ['SA','PA'],           rbac: 'SA·PA' },
+  { id: 'reporting',  label: 'Compliance & Reporting', icon: 'file-text',        roles: ['SA','AN'],           rbac: 'SA·AN' },
+  { id: 'users',      label: 'User Management',        icon: 'shield',           roles: ['SA'],                rbac: 'SA', locked: true },
+];
+
+CPP.landingByRole = { SA: 'dashboard', PA: 'programs', CM: 'dashboard', AN: 'reporting' };
+
+CPP.kpis = [
+  { key: 'entrants',  label: 'Active entrants',    value: '1,248', foot: 'Enrolled this program year', tone: 'default', bar: 0.60 },
+  { key: 'barrier',   label: 'Barrier resolution', value: '68%',   foot: 'Resolved vs. flagged',       tone: 'green',   bar: 0.68 },
+  { key: 'gaps',      label: 'High-impact gaps',   value: '12',    foot: 'O*NET-flagged areas',        tone: 'red' },
+  { key: 'partners',  label: 'Support partners',   value: '34',    foot: 'Accepting referrals',        tone: 'default' },
+];
+
+CPP.queue = [
+  { id: 'q1', title: 'External release approval — J. Alvarez', tag: 'Blocking', tone: 'warn', meta: 'CNA training · TCAT Livingston', actions: ['Review','Snooze'] },
+  { id: 'q2', title: 'Stale referral — CDL training · 9 days', tag: 'Aging',    tone: 'gold', meta: 'DriveTN Academy · awaiting vendor', actions: ['Open','Reassign'] },
+  { id: 'q3', title: 'Status update due — 5 participants',      tag: 'Routine',  tone: 'neutral', meta: 'Quarterly journey check-in', actions: ['Open'] },
+];
+
+CPP.gaps = [
+  { label: 'Healthcare support', level: 'High', tone: 'warn', pct: 0.86 },
+  { label: 'Advanced manufacturing', level: 'Med', tone: 'gold', pct: 0.54 },
+  { label: 'Transportation & logistics', level: 'Med', tone: 'gold', pct: 0.47 },
+  { label: 'IT & cybersecurity', level: 'Low', tone: 'ok', pct: 0.22 },
+];
+
+CPP.participants = [
+  { id: 'UC-04821', name: 'Alvarez, J.', first: 'J. Alvarez', county: 'Putnam', status: 'Active Pathway', tone: 'ok',   match: '82%', last: '2h ago',
+    dob: '04 / 1988', zip: '38501', roiSigned: true, roiDate: '12 Jun 2026',
+    barriers: ['Childcare needs', 'Transportation gaps'],
+    tracks: [ { title: 'Licensed Practical Nurse', onet: '29-2061', note: 'Match', noteTone: 'ok', noteVal: '82%' },
+              { title: 'Medical Assistant', onet: '31-9092', note: 'Saved roadmap', noteTone: 'gold', noteVal: '★ Saved' } ] },
+  { id: 'UC-04788', name: 'Brooks, T.', first: 'T. Brooks', county: 'Putnam', status: 'Referred', tone: 'neutral', match: '74%', last: '1d ago',
+    dob: '11 / 1992', zip: '38506', roiSigned: true, roiDate: '02 Jun 2026', barriers: ['Transportation gaps'],
+    tracks: [ { title: 'Commercial Driver (CDL-A)', onet: '53-3032', note: 'Match', noteTone: 'ok', noteVal: '74%' } ] },
+  { id: 'UC-04756', name: 'Chen, M.', first: 'M. Chen', county: 'Putnam', status: 'Enrolled', tone: 'gold', match: '91%', last: '3d ago',
+    dob: '07 / 1985', zip: '38501', roiSigned: true, roiDate: '20 May 2026', barriers: ['Childcare needs'],
+    tracks: [ { title: 'Registered Nurse', onet: '29-1141', note: 'Match', noteTone: 'ok', noteVal: '91%' } ] },
+  { id: 'UC-04710', name: 'Diaz, R.', first: 'R. Diaz', county: 'Putnam', status: 'Employed', tone: 'ok', match: '—', last: '1w ago',
+    dob: '02 / 1990', zip: '38504', roiSigned: true, roiDate: '15 Apr 2026', barriers: [],
+    tracks: [ { title: 'Welder', onet: '51-4121', note: 'Placed', noteTone: 'ok', noteVal: 'Hired' } ] },
+  { id: 'UC-04699', name: 'Evans, K.', first: 'K. Evans', county: 'Putnam', status: 'Inactive Journey', tone: 'warn', match: '63%', last: '3w ago',
+    dob: '09 / 1979', zip: '38574', roiSigned: false, roiDate: null, barriers: ['Transportation gaps'],
+    tracks: [ { title: 'Administrative Assistant', onet: '43-6014', note: 'Match', noteTone: 'ok', noteVal: '63%' } ] },
+  { id: 'UC-04688', name: 'Foster, L.', first: 'L. Foster', county: 'Putnam', status: 'Active Pathway', tone: 'ok', match: '77%', last: '4h ago',
+    dob: '12 / 1995', zip: '38501', roiSigned: true, roiDate: '28 Jun 2026', barriers: ['Childcare needs'],
+    tracks: [ { title: 'Medical Assistant', onet: '31-9092', note: 'Match', noteTone: 'ok', noteVal: '77%' } ] },
+];
+
+CPP.statusFilters = ['Active Pathway', 'Referred', 'Enrolled', 'Employed', 'Inactive Journey'];
+
+CPP.referrals = [
+  { id: 'r1', participant: 'J. Alvarez', service: 'CNA training',       vendor: 'TCAT Livingston',    days: 9, status: 'Pending',     tone: 'warn' },
+  { id: 'r2', participant: 'T. Brooks',  service: 'Transportation aid', vendor: 'UC Rural Transit',    days: 4, status: 'In Progress', tone: 'gold' },
+  { id: 'r3', participant: 'M. Chen',    service: 'Childcare voucher',  vendor: 'Putnam Family Svcs',  days: 2, status: 'In Progress', tone: 'gold' },
+  { id: 'r4', participant: 'L. Foster',  service: 'WIOA funding',       vendor: 'AJC Cookeville',      days: 1, status: 'Pending',     tone: 'warn' },
+  { id: 'r5', participant: 'R. Diaz',    service: 'Résumé support',     vendor: 'AJC Cookeville',      days: 0, status: 'Completed',   tone: 'ok' },
+  { id: 'r6', participant: 'K. Evans',   service: 'Job coaching',       vendor: 'AJC Cookeville',      days: 6, status: 'Declined',    tone: 'neutral' },
+];
+
+CPP.referralCounts = [
+  { label: 'Pending', n: 6, tone: 'warn' },
+  { label: 'In Progress', n: 5, tone: 'gold' },
+  { label: 'Completed', n: 2, tone: 'ok' },
+  { label: 'Declined', n: 1, tone: 'neutral' },
+];
+
+CPP.programs = [
+  { id: 'p1', provider: 'TCAT Livingston', credential: 'CNA cert',     category: 'CNA cert',    duration: '8 wks',  durationVal: '8 weeks',  cost: '$1,200', url: 'tcatlivingston.edu/cna', active: true },
+  { id: 'p2', provider: 'Volunteer State', credential: 'AAS Nursing',  category: 'AAS Nursing', duration: '24 mo',  durationVal: '24 months', cost: '$8,400', url: 'volstate.edu/nursing', active: true },
+  { id: 'p3', provider: 'UC Welding Inst.', credential: 'Welding cert', category: 'Welding cert', duration: '16 wks', durationVal: '16 weeks', cost: '$3,100', url: 'ucwelding.edu/apply', active: true },
+  { id: 'p4', provider: 'DriveTN Academy', credential: 'CDL-A',        category: 'CDL-A',       duration: '4 wks',  durationVal: '4 weeks',  cost: '$4,500', url: 'drivetn.com/cdl', active: false },
+];
+CPP.credentialCategories = ['CNA cert','AAS Nursing','Welding cert','CDL-A','Medical Assistant','IT Support cert'];
+
+CPP.ajc = [
+  { id: 'a1', name: 'AJC Cookeville', live: true,  address: '1000 Neal St, Cookeville TN 38501', hours: ['M–F 8–5','Sat closed'], tags: ['Career counseling','Résumé help','WIOA intake'] },
+  { id: 'a2', name: 'AJC Livingston', live: true,  address: '215 W Main St, Livingston TN 38570', hours: ['M–F 8–4:30','Sat closed'], tags: ['Career counseling','Job search lab'] },
+  { id: 'a3', name: 'AJC Sparta',     live: false, address: '18 Mose Dr, Sparta TN 38583', hours: ['Tue–Thu 9–4'], tags: ['WIOA intake'] },
+];
+
+CPP.onet = { version: 'O*NET 28.3', lastSync: '02 Jul 2026 · 03:10 ET' };
+
+CPP.report = {
+  enrolled: '312', delta: '+18%', referralsClosed: '204',
+  chart: [42, 55, 38, 67, 71, 60, 78, 66, 84, 72, 90, 61],
+  outputs: [ { key: 'enrollments', label: 'Enrollments', on: true },
+             { key: 'referrals',   label: 'Referral outcomes', on: true },
+             { key: 'barriers',    label: 'Barrier resolution', on: false } ],
+};
+
+CPP.users = [
+  { id: 'u1', name: 'Dana K.',   email: 'dana.k@uclwdb.org',   role: 'Super Admin',       roleTone: 'role',    status: 'Active',         statusTone: 'ok',   last: 'now' },
+  { id: 'u2', name: 'M. Reyes',  email: 'm.reyes@uclwdb.org',  role: 'Program Admin',     roleTone: 'neutral', status: 'Active',         statusTone: 'ok',   last: '1h ago' },
+  { id: 'u3', name: 'S. Patel',  email: 's.patel@uclwdb.org',  role: 'Case Manager',      roleTone: 'neutral', status: 'Active',         statusTone: 'ok',   last: '3h ago' },
+  { id: 'u4', name: 'A. Nguyen', email: 'a.nguyen@uclwdb.org', role: 'Reporting Analyst', roleTone: 'neutral', status: 'Active',         statusTone: 'ok',   last: '1d ago' },
+  { id: 'u5', name: '—',         email: 'new.staff@uclwdb.org',role: 'Program Admin',     roleTone: 'neutral', status: 'Pending invite', statusTone: 'gold', last: '—', pending: true },
+  { id: 'u6', name: 'J. Ortiz',  email: 'j.ortiz@uclwdb.org',  role: 'Case Manager',      roleTone: 'neutral', status: 'Deactivated',    statusTone: 'neutral', last: '—', deactivated: true },
+];
+CPP.userCounts = { active: 9, pending: 2, deactivated: 1 };
+
+CPP.currentUser = { name: 'Dana K.', initials: 'DK', email: 'dana.k@uclwdb.org' };
+
+</script>
+<script>
+/* Career Pathway Pro — Admin Portal
+   No-build SPA engine + all views. Implements Admin Portal Wireframes.dc.html
+   as a hi-fi, interactive prototype on the CPP design system. */
+(function () {
+  'use strict';
+  var D = window.CPP;
+
+  /* ---------------------------------------------------------- *
+   *  STATE
+   * ---------------------------------------------------------- */
+  var S = {
+    authed: false,
+    authStep: 'login',        // login | invite | password | mfa
+    role: 'SA',
+    route: 'dashboard',
+    sidebarOpen: false,
+    focus: null,              // element id to refocus after render
+    dashLayout: 'A',          // A | B
+    profileId: null,          // open participant profile
+    q: '',                    // participant search query
+    statusFilter: null,       // participant status chip
+    selectedReferral: 'r1',
+    referrals: JSON.parse(JSON.stringify(D.referrals)),
+    program: { mode: null, id: null },
+    programs: JSON.parse(JSON.stringify(D.programs)),
+    ajc: JSON.parse(JSON.stringify(D.ajc)),
+    onet: { running: false, pct: 0, lastSync: D.onet.lastSync, version: D.onet.version },
+    report: JSON.parse(JSON.stringify(D.report)),
+    reportFmt: '.csv',
+    users: JSON.parse(JSON.stringify(D.users)),
+    modal: null,              // { type, ... }
+    animModal: false,         // play modal entrance only on first mount
+    profileMenu: false,       // account dropdown (bottom-left identity)
+    animMenu: false,
+    consentConfirmed: false,
+    toasts: [],
+  };
+  var toastSeq = 0;
+
+  /* ---------------------------------------------------------- *
+   *  HELPERS
+   * ---------------------------------------------------------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+  function ic(name, cls) { return '<i data-lucide="' + name + '"' + (cls ? ' class="' + cls + '"' : '') + '></i>'; }
+  function initials(name) {
+    var p = String(name).replace(/[^A-Za-z. ]/g,'').split(/[.\s]+/).filter(Boolean);
+    return ((p[0]||'?')[0] + (p[1] ? p[1][0] : '')).toUpperCase();
+  }
+  function chip(text, tone, iconName) {
+    var c = tone ? ' chip--' + tone : '';
+    return '<span class="chip' + c + '">' + (iconName ? ic(iconName) : '') + esc(text) + '</span>';
+  }
+
+  function toast(msg, tone, iconName) {
+    var id = ++toastSeq;
+    S.toasts.push({ id: id, msg: msg, tone: tone || 'ok', icon: iconName || (tone === 'info' ? 'info' : 'check-circle-2') });
+    render();
+    setTimeout(function () {
+      var t = S.toasts.filter(function (x) { return x.id === id; })[0];
+      if (t) t.leaving = true; renderToasts();
+      setTimeout(function () { S.toasts = S.toasts.filter(function (x) { return x.id !== id; }); renderToasts(); }, 220);
+    }, 2600);
+  }
+
+  /* ---------------------------------------------------------- *
+   *  AUTH SCREENS
+   * ---------------------------------------------------------- */
+  function authView() {
+    var body;
+    if (S.authStep === 'invite') body = authInvite();
+    else if (S.authStep === 'password') body = authPassword();
+    else if (S.authStep === 'mfa') body = authMfa();
+    else body = authLogin();
+    return '<div class="auth"><div class="auth__card">' + body + '</div></div>';
+  }
+
+  function authInvite() {
+    return '' +
+      '<div class="eyebrow">Set up · Step 1 of 3</div>' +
+      '<h1>You\'ve been invited</h1>' +
+      '<div class="auth__sub">Join the UCLWDB staff command center.</div>' +
+      '<div class="row gap-2 row--wrap">' + chip('Invited by · M. Reyes','neutral') + chip('Role · Program Admin','ok') + '</div>' +
+      '<button class="btn btn--primary btn--block btn--lg" data-act="auth-step" data-step="password">Accept invitation &amp; set up account</button>' +
+      '<div class="note note--info">Opens from the automated invite email. Link expires in 72h — expired links show a “request new invite” state.</div>' +
+      '<button class="btn btn--ghost" data-act="auth-step" data-step="login">Back to sign in</button>';
+  }
+
+  function authPassword() {
+    return '' +
+      '<div class="eyebrow">Set up · Step 2 of 3</div>' +
+      '<h1>Create your password</h1>' +
+      '<div class="field"><input class="input" type="password" id="pw1" placeholder="New password" data-act-input="pw"></div>' +
+      '<div class="field"><input class="input" type="password" id="pw2" placeholder="Confirm password"></div>' +
+      '<div class="pw-meter" id="pwmeter">' + pwMeter(S._pwStrength || 0) + '</div>' +
+      '<div class="stack gap-2">' +
+        pwRule('12+ characters', (S._pw || '').length >= 12) +
+        pwRule('One uppercase letter', /[A-Z]/.test(S._pw || '')) +
+        pwRule('One number', /[0-9]/.test(S._pw || '')) +
+        pwRule('One special character', /[^A-Za-z0-9]/.test(S._pw || '')) +
+      '</div>' +
+      '<button class="btn btn--primary btn--block btn--lg" data-act="auth-step" data-step="mfa">Continue</button>' +
+      '<div class="note">Enforced pattern: min 12 chars · 1 uppercase · 1 number · 1 special. Expires every 90 days.</div>';
+  }
+  function pwRule(text, ok) {
+    return '<span class="chip ' + (ok ? 'chip--ok' : 'chip--neutral') + '" style="align-self:flex-start">' +
+      ic(ok ? 'check' : 'circle') + esc(text) + '</span>';
+  }
+  function pwMeter(strength) {
+    var colors = ['var(--cpp-slate-100)','var(--cpp-red-500)','var(--cpp-amber-500)','var(--cpp-blue-600)','var(--cpp-green-600)'];
+    var out = '';
+    for (var i = 0; i < 4; i++) out += '<span style="background:' + (i < strength ? colors[strength] : 'var(--cpp-slate-100)') + '"></span>';
+    return out;
+  }
+
+  function authMfa() {
+    return '' +
+      '<div class="eyebrow">Set up · Step 3 of 3</div>' +
+      '<h1>Set up two-factor auth</h1>' +
+      qrSvg() +
+      '<div class="auth__sub" style="text-align:center;margin:0">Scan with Google Authenticator, then enter the 6-digit code</div>' +
+      otpRow() +
+      '<button class="btn btn--primary btn--block btn--lg" data-act="enter">Verify &amp; finish</button>' +
+      '<div class="note">Mandatory for Super Admin &amp; Program Admin. Case Managers skip this in V1. Backup recovery codes offered after setup.</div>';
+  }
+
+  function authLogin() {
+    return '' +
+      '<div class="auth__brand"><span class="brand-mark"></span>Career Pathway Pro</div>' +
+      '<h1>Staff sign in</h1>' +
+      '<div class="field"><input class="input" type="email" placeholder="Email address" value="dana.k@uclwdb.org"></div>' +
+      '<div class="field"><input class="input" type="password" placeholder="Password" value="••••••••••••"></div>' +
+      '<button class="btn btn--primary btn--block btn--lg" data-act="enter">Log in</button>' +
+      '<hr class="auth__divider">' +
+      '<div class="eyebrow">Then · secondary verification</div>' +
+      otpRow() +
+      '<button class="btn btn--ghost" style="align-self:center">Forgot password?</button>' +
+      '<div class="note">Invalid credentials show one generic error (never reveal which field). Idle sessions time out automatically.</div>' +
+      '<button class="btn btn--ghost" data-act="auth-step" data-step="invite">Have a staff invitation? Set up your account</button>';
+  }
+
+  function otpRow() {
+    var cells = '';
+    for (var i = 0; i < 6; i++) cells += '<input maxlength="1" inputmode="numeric" class="otp-cell" aria-label="Digit ' + (i+1) + '">';
+    return '<div class="otp">' + cells + '</div>';
+  }
+  function qrSvg() {
+    // deterministic faux-QR built from a fixed bit pattern
+    var bits = '1110111010101011100010100010101110111010' +
+               '0001010111010001110100010101011101000101' +
+               '1101011100010101110001010001010111011100' +
+               '0100010101011100010111010001010001011101' +
+               '1110111000101011100010100010101110001010';
+    var n = 10, cell = 12, pad = 6, svg = '<svg class="qr" viewBox="0 0 ' + (n*cell+pad*2) + ' ' + (n*cell+pad*2) + '" xmlns="http://www.w3.org/2000/svg">';
+    svg += '<rect width="100%" height="100%" fill="#fff"/>';
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      if (bits[(y*n+x) % bits.length] === '1')
+        svg += '<rect x="' + (pad+x*cell) + '" y="' + (pad+y*cell) + '" width="' + cell + '" height="' + cell + '" fill="#172230"/>';
+    }
+    return svg + '</svg>';
+  }
+
+  /* ---------------------------------------------------------- *
+   *  APP SHELL
+   * ---------------------------------------------------------- */
+  function shell(main) {
+    var role = D.roles[S.role];
+    var navHtml = D.nav.map(function (n) {
+      var allowed = n.roles.indexOf(S.role) !== -1;
+      var active = n.id === S.route;
+      var cls = 'nav-item' + (active ? ' is-active' : '') + (n.locked ? ' is-locked' : '');
+      return '<button class="' + cls + '"' + (allowed ? '' : ' disabled') + ' data-act="nav" data-route="' + n.id + '" title="' +
+        (allowed ? esc(n.label) : 'Not available for ' + esc(role.name)) + '">' +
+        ic(n.icon) + '<span class="nav-lbl">' + esc(n.label) + '</span><span class="nav-rbac">' + esc(n.rbac) + '</span></button>';
+    }).join('');
+
+    return '' +
+      '<div class="app">' +
+        (S.sidebarOpen ? '<div class="sidebar__scrim" data-act="toggle-sidebar"></div>' : '') +
+        '<aside class="sidebar' + (S.sidebarOpen ? ' is-open' : '') + '">' +
+          '<div class="sidebar__brand"><span class="brand-mark"></span>Career Pathway Pro</div>' +
+          navHtml +
+          '<div class="sidebar__account">' +
+            '<button class="sidebar__role profile-trigger' + (S.profileMenu ? ' is-open' : '') + '" data-act="toggle-profile-menu" aria-haspopup="true" aria-expanded="' + S.profileMenu + '">' +
+              '<span class="avatar avatar--sm">' + esc(initials(D.currentUser.name)) + '</span>' +
+              '<span class="sidebar__role-text">Signed in as<b>' + esc(D.currentUser.name) + ' · ' + esc(role.name) + '</b></span>' +
+              ic('chevron-up', 'profile-caret') +
+            '</button>' +
+          '</div>' +
+        '</aside>' +
+        '<div class="main-wrap">' +
+          topbar() +
+          '<main class="main"><div class="main__inner">' + main + '</div></main>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function profileMenu(role) {
+    var u = D.currentUser;
+    var mfaExempt = S.role === 'CM'; // Case Managers excluded from mandatory MFA in V1
+    return '<div class="profile-menu' + (S.animMenu ? ' anim' : '') + '" role="menu">' +
+      '<div class="profile-menu__head">' +
+        '<span class="avatar avatar--sm">' + esc(initials(u.name)) + '</span>' +
+        '<div style="min-width:0"><b>' + esc(u.name) + '</b><span title="' + esc(u.email) + '">' + esc(u.email) + '</span>' +
+          '<span class="chip chip--role" style="margin-top:4px">' + esc(role.name) + '</span></div>' +
+      '</div>' +
+      '<div class="menu-list">' +
+        menuItem('user', 'Account details', 'open-account') +
+        menuItem('key-round', 'Change password', 'open-changepw') +
+        menuItem('shield-check', mfaExempt ? 'Two-factor (optional)' : 'Two-factor & recovery codes', 'open-twofactor') +
+        '<div class="menu-sep"></div>' +
+        menuItem('log-out', 'Log out', 'logout', true) +
+      '</div>' +
+    '</div>';
+  }
+  function menuItem(icon, label, act, danger) {
+    return '<button class="menu-item' + (danger ? ' menu-item--danger' : '') + '" data-act="' + act + '" role="menuitem">' + ic(icon) + esc(label) + '</button>';
+  }
+
+  function accountModal(role) {
+    var u = D.currentUser;
+    return '<div class="modal-scrim' + (S.animModal ? ' anim' : '') + '" data-act="close-modal"><div class="modal" data-stop>' +
+      '<div class="modal__body">' +
+        '<div class="eyebrow" style="color:var(--cpp-blue-600)">Account details</div>' +
+        '<div class="row gap-3" style="margin:2px 0 6px"><span class="avatar avatar--lg">' + esc(initials(u.name)) + '</span>' +
+          '<div><h2 style="font-size:19px">' + esc(u.name) + '</h2><div class="muted" style="font-size:13px">' + esc(u.email) + '</div></div></div>' +
+        '<div class="kv" style="grid-template-columns:1fr 1fr">' +
+          kv('Role', role.name) + kv('Workspace', 'UCLWDB') +
+          kv('Footprint', 'Putnam County') + kv('Password expires', 'in 74 days') + '</div>' +
+        '<div class="note">Your role and access are set by a Super Admin in User Management. Password rotates every 90 days; two-factor is ' + (S.role === 'CM' ? 'optional for Case Managers' : 'required for your role') + '.</div>' +
+        '<div class="row" style="justify-content:flex-end"><button class="btn btn--brand" data-act="close-modal">Done</button></div>' +
+      '</div></div></div>';
+  }
+
+  function changePwModal() {
+    var pw = S._cpw || '';
+    var s = 0; if (pw.length >= 12) s++; if (/[A-Z]/.test(pw)) s++; if (/[0-9]/.test(pw)) s++; if (/[^A-Za-z0-9]/.test(pw)) s++;
+    return '<div class="modal-scrim' + (S.animModal ? ' anim' : '') + '" data-act="close-modal"><div class="modal" data-stop>' +
+      '<div class="modal__body">' +
+        '<div class="eyebrow" style="color:var(--cpp-blue-600)">Security</div>' +
+        '<h2 style="font-size:19px">Change password</h2>' +
+        '<div class="field"><span class="field-label">Current password</span><input class="input" type="password" id="cpw-current" placeholder="Current password"></div>' +
+        '<div class="field"><span class="field-label">New password</span><input class="input" type="password" id="cpw-new" placeholder="New password" data-act-input="cpw"></div>' +
+        '<div class="field"><span class="field-label">Confirm new password</span><input class="input" type="password" id="cpw-confirm" placeholder="Confirm new password"></div>' +
+        '<div class="pw-meter">' + pwMeter(s) + '</div>' +
+        '<div class="stack gap-2">' +
+          pwRuleC('12+ characters', pw.length >= 12) + pwRuleC('One uppercase letter', /[A-Z]/.test(pw)) +
+          pwRuleC('One number', /[0-9]/.test(pw)) + pwRuleC('One special character', /[^A-Za-z0-9]/.test(pw)) + '</div>' +
+        '<div class="note">Enforced pattern: min 12 chars · 1 uppercase · 1 number · 1 special. Passwords expire every 90 days.</div>' +
+        '<div class="row" style="justify-content:flex-end"><button class="btn btn--ghost" data-act="close-modal">Cancel</button>' +
+          '<button class="btn btn--brand" data-act="submit-changepw">Update password</button></div>' +
+      '</div></div></div>';
+  }
+  function pwRuleC(text, ok) {
+    return '<span class="chip ' + (ok ? 'chip--ok' : 'chip--neutral') + '" style="align-self:flex-start">' + ic(ok ? 'check' : 'circle') + esc(text) + '</span>';
+  }
+
+  function twoFactorModal() {
+    var exempt = S.role === 'CM';
+    var codes = ['4F2A-9C7B','1E8D-3B60','7A45-D219','9C03-6E5F','2B71-8A4C'];
+    var codeHtml = codes.map(function (c) { return '<code style="font:600 12px ui-monospace,Menlo,monospace;color:var(--text-heading);background:var(--color-surface-tint);border:1px solid var(--border-subtle);border-radius:6px;padding:5px 9px;text-align:center">' + c + '</code>'; }).join('');
+    return '<div class="modal-scrim' + (S.animModal ? ' anim' : '') + '" data-act="close-modal"><div class="modal" data-stop>' +
+      '<div class="modal__body">' +
+        '<div class="eyebrow" style="color:var(--cpp-blue-600)">Security</div>' +
+        '<h2 style="font-size:19px">Two-factor authentication</h2>' +
+        '<div class="queue-item" style="border-color:#c9e7d5;background:var(--cpp-green-100);display:flex;align-items:center;gap:11px">' +
+          '<span class="avatar" style="width:26px;height:26px;background:var(--cpp-green-600);color:#fff">' + ic('shield-check') + '</span>' +
+          '<div style="font-size:12.5px;color:var(--cpp-green-600)"><b>Two-factor is on</b><br>Google Authenticator · verified device</div></div>' +
+        (exempt ? '<div class="note">Case Managers are not required to use two-factor in V1, but it is recommended and enabled on your account.</div>' : '<div class="note">Required for ' + esc(D.roles[S.role].name) + ' accounts. Removing a device re-prompts setup at next sign-in.</div>') +
+        '<div class="eyebrow" style="margin-top:2px">Backup recovery codes</div>' +
+        '<div class="muted" style="font-size:12px;margin:-4px 0 2px">Store these safely — each works once if you lose your device.</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">' + codeHtml + '</div>' +
+        '<div class="row" style="justify-content:space-between;margin-top:2px"><button class="btn btn--ghost btn--sm" data-act="regen-recovery">' + ic('refresh-cw') + 'Regenerate codes</button>' +
+          '<button class="btn btn--ghost btn--sm" data-act="toast-demo" data-msg="Recovery codes downloaded (.txt)">' + ic('download') + 'Download</button></div>' +
+        '<div class="row" style="justify-content:flex-end;margin-top:4px"><button class="btn btn--brand" data-act="close-modal">Done</button></div>' +
+      '</div></div></div>';
+  }
+
+  function topbar() {
+    var roleOpts = Object.keys(D.roles).map(function (k) {
+      return '<option value="' + k + '"' + (k === S.role ? ' selected' : '') + '>' + esc(D.roles[k].name) + '</option>';
+    }).join('');
+    return '' +
+      '<header class="topbar">' +
+        '<button class="icon-btn menu-toggle" data-act="toggle-sidebar" aria-label="Menu">' + ic('menu') + '</button>' +
+        '<div class="search">' + ic('search') + '<input class="input" placeholder="Search participants, referrals, programs…"></div>' +
+        '<div class="grow"></div>' +
+        '<div class="rolebar" title="Demo control — switch role to see RBAC">' + ic('user-cog') +
+          '<div class="select-wrap"><select class="select" data-act-change="set-role">' + roleOpts + '</select>' + ic('chevron-down') + '</div>' +
+        '</div>' +
+        '<button class="pill-select">' + ic('building-2') + 'UCLWDB workspace' + ic('chevron-down') + '</button>' +
+        '<button class="icon-btn" aria-label="Notifications">' + ic('bell') + '<span class="icon-btn__dot"></span></button>' +
+      '</header>';
+  }
+
+  function pageHead(title, sub, right) {
+    return '<div class="page-head"><div class="row row--between row--top"><div><h1>' + title + '</h1>' +
+      (sub ? '<div class="page-sub">' + sub + '</div>' : '') + '</div>' + (right || '') + '</div></div>';
+  }
+
+  /* ---------------------------------------------------------- *
+   *  ROUTER
+   * ---------------------------------------------------------- */
+  function routeView() {
+    switch (S.route) {
+      case 'dashboard':    return dashboardView();
+      case 'participants': return S.profileId ? profileView() : directoryView();
+      case 'referrals':    return referralsView();
+      case 'programs':     return programsView();
+      case 'reporting':    return reportingView();
+      case 'users':        return usersView();
+      default:             return dashboardView();
+    }
+  }
+
+  /* ---------------------------------------------------------- *
+   *  DASHBOARD  (1e / 1f)
+   * ---------------------------------------------------------- */
+  function statTile(k, small) {
+    var val = 'stat__val' + (k.tone === 'green' ? ' stat__val--green' : k.tone === 'red' ? ' stat__val--red' : '');
+    var foot = small ? '' : (k.bar != null
+      ? '<div class="progress" style="margin-top:8px"><div class="progress__fill' + (k.tone==='green'?' progress__fill--green':'') + '" style="width:' + Math.round(k.bar*100) + '%"></div></div>'
+      : '<div class="stat__foot" style="margin-top:6px">' + esc(k.foot) + '</div>');
+    return '<div class="stat"' + (small ? ' style="padding:12px 14px"' : '') + '><div class="eyebrow">' + esc(k.label) + '</div>' +
+      '<div class="' + val + '"' + (small ? ' style="font-size:24px"' : '') + '>' + esc(k.value) + '</div>' + foot + '</div>';
+  }
+
+  function layoutToggle() {
+    return '<div class="row gap-2" style="align-items:center">' +
+      '<span class="eyebrow">Layout</span>' +
+      '<div class="row" style="gap:4px;background:var(--cpp-slate-100);padding:3px;border-radius:var(--radius-pill)">' +
+        '<button class="btn btn--sm ' + (S.dashLayout==='A'?'btn--brand':'btn--ghost') + '" data-act="dash-layout" data-layout="A">Metrics</button>' +
+        '<button class="btn btn--sm ' + (S.dashLayout==='B'?'btn--brand':'btn--ghost') + '" data-act="dash-layout" data-layout="B">Triage</button>' +
+      '</div></div>';
+  }
+
+  function queueRow(q, compact) {
+    var acts = q.actions.map(function (a, i) {
+      return '<button class="btn btn--sm ' + (i===0 ? 'btn--primary' : '') + '" data-act="nav" data-route="referrals">' + esc(a) + '</button>';
+    }).join('');
+    return '<div class="queue-item"><div class="row row--between"><span class="strong" style="font-weight:600;color:var(--text-heading);font-size:13px">' +
+      esc(q.title) + '</span>' + chip(q.tag, q.tone) + '</div>' +
+      '<div class="muted" style="font-size:12px;margin:5px 0 ' + (compact?'0':'9px') + '">' + esc(q.meta) + '</div>' +
+      (compact ? '' : '<div class="row gap-2">' + acts + '</div>') + '</div>';
+  }
+
+  function gapsCard() {
+    var bars = D.report.chart.slice(0,8).map(function (v,i) {
+      var t = i===0?' chart__bar--red':(i<3?'':' chart__bar--muted');
+      return '<div class="chart__bar' + t + '" style="height:' + (16+v*0.7) + 'px"></div>';
+    }).join('');
+    var rows = D.gaps.slice(0,3).map(function (g) {
+      return '<div class="row row--between"><span style="font-size:12.5px;color:var(--text-body)">' + esc(g.label) + '</span>' + chip(g.level, g.tone) + '</div>';
+    }).join('');
+    return '<div class="card card--pad"><div class="eyebrow" style="margin-bottom:10px">High-impact gaps · Putnam</div>' +
+      '<div class="chart" style="height:104px;margin-bottom:12px">' + bars + '</div>' +
+      '<div class="stack gap-2">' + rows + '</div></div>';
+  }
+
+  function dashboardView() {
+    var right = '<div class="row gap-3">' + layoutToggle() +
+      '<button class="pill-select pill-select--accent">' + ic('map-pin') + 'Putnam County' + ic('chevron-down') + '</button></div>';
+
+    if (S.dashLayout === 'A') {
+      var kpis = D.kpis.map(function (k) { return statTile(k); }).join('');
+      var queue = D.queue.map(function (q) { return queueRow(q); }).join('');
+      return pageHead('Good morning, Dana 🎯', 'Here\'s what needs attention across the region today.', right) +
+        '<div class="stat-grid" style="margin-bottom:16px">' + kpis + '</div>' +
+        '<div class="grid-side split" style="grid-template-columns:1.5fr 1fr">' +
+          '<div class="card card--pad"><div class="row row--between" style="margin-bottom:12px"><div class="eyebrow">Actionable queue feed</div>' + chip('7 unresolved','warn') + '</div>' +
+            '<div class="stack">' + queue + '</div></div>' +
+          gapsCard() +
+        '</div>' +
+        '<div class="note note--info" style="margin-top:16px">Footprint filter is locked to <b>Putnam County</b> for V1 — the control is present but disabled to signal future multi-county scope.</div>';
+    }
+
+    // Layout B — triage forward
+    var qb = D.queue.map(function (q) { return queueRow(q); }).join('');
+    var railKpis = D.kpis.map(function (k) { return statTile(k, true); }).join('');
+    return pageHead('Your triage queue', 'Sorted by urgency · oldest first', right) +
+      '<div class="grid-side split" style="grid-template-columns:1fr 280px">' +
+        '<div class="stack gap-3">' + qb + '</div>' +
+        '<div class="stack gap-3">' + railKpis + '</div>' +
+      '</div>' +
+      '<div class="note note--info" style="margin-top:16px">Same four KPIs &amp; feed as the metrics layout — this direction optimises for case managers who live in the queue rather than the metrics.</div>';
+  }
+
+  /* ---------------------------------------------------------- *
+   *  PARTICIPANTS  (1g / 1h)
+   * ---------------------------------------------------------- */
+  function directoryView() {
+    var q = S.q.trim().toLowerCase();
+    var rows = D.participants.filter(function (p) {
+      var matchesQ = !q || (p.name + ' ' + p.id + ' ' + p.status).toLowerCase().indexOf(q) !== -1;
+      var matchesS = !S.statusFilter || p.status === S.statusFilter;
+      return matchesQ && matchesS;
+    });
+    var chips = D.statusFilters.map(function (s) {
+      return '<button class="filter-chip' + (S.statusFilter===s?' is-on':'') + '" data-act="filter-status" data-status="' + esc(s) + '">' + esc(s) + '</button>';
+    }).join('');
+    var body = rows.length ? rows.map(function (p) {
+      return '<tr class="is-clickable" data-act="open-participant" data-id="' + esc(p.id) + '">' +
+        '<td><span class="strong">' + esc(p.name) + '</span></td>' +
+        '<td class="dim">' + esc(p.id) + '</td><td>' + esc(p.county) + '</td>' +
+        '<td>' + chip(p.status, p.tone) + '</td><td>' + esc(p.match) + '</td>' +
+        '<td class="dim">' + esc(p.last) + '</td><td class="chev">' + ic('chevron-right') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7"><div class="empty">' + ic('search-x') + '<div>No participants match your filters.</div></td></tr>';
+
+    return pageHead('Participant Directory', '1,248 tracked participants · Putnam County') +
+      '<div class="row gap-3 row--wrap" style="margin-bottom:14px">' +
+        '<div class="search" style="max-width:360px">' + ic('search') +
+          '<input class="input" id="participant-search" placeholder="Search name, email, or tracking ID…" value="' + esc(S.q) + '" data-act-input="participant-search"></div>' +
+        '<button class="pill-select">' + ic('map-pin') + 'County · Putnam' + ic('chevron-down') + '</button>' +
+        '<button class="pill-select">' + ic('filter') + 'Status · ' + (S.statusFilter || 'All') + ic('chevron-down') + '</button>' +
+        (S.statusFilter ? '<button class="btn btn--sm btn--ghost" data-act="filter-status" data-status="">Clear</button>' : '') +
+      '</div>' +
+      '<div class="filter-strip" style="margin-bottom:14px">' + chips + '</div>' +
+      '<div class="card card--flush"><table class="table"><thead><tr><th>Participant</th><th>Tracking ID</th><th>County</th><th>Status</th><th>Match %</th><th>Last activity</th><th></th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+      '<div class="note" style="margin-top:12px">Columns are match / journey metrics only. Analyst role sees the same list read-only; row click opens the profile.</div>';
+  }
+
+  function profileView() {
+    var p = D.participants.filter(function (x) { return x.id === S.profileId; })[0];
+    if (!p) { S.profileId = null; return directoryView(); }
+
+    var tracks = p.tracks.map(function (t) {
+      return '<div class="queue-item"><div class="row row--between"><span style="font-weight:600;font-size:13px;color:var(--text-heading)">' + esc(t.title) + '</span>' + chip('O*NET ' + t.onet, 'neutral') + '</div>' +
+        '<div class="row row--between" style="margin-top:7px"><span class="muted" style="font-size:12px">' + esc(t.note) + '</span>' + chip(t.noteVal, t.noteTone) + '</div></div>';
+    }).join('');
+
+    var barrierChips = p.barriers.length ? p.barriers.map(function (b) { return chip(b, 'warn', 'triangle-alert'); }).join('')
+      : '<span class="muted" style="font-size:12px">No active barrier tags.</span>';
+
+    var roi = p.roiSigned
+      ? '<div class="queue-item" style="border-color:#c9e7d5;background:var(--cpp-green-100);display:flex;align-items:center;gap:11px"><span class="avatar" style="width:26px;height:26px;background:var(--cpp-green-600);color:#fff">' + ic('check') + '</span><div style="font-size:12.5px;color:var(--cpp-green-600)"><b>Release of Information — signed</b><br>Accepted in-platform · ' + esc(p.roiDate) + '</div></div>' +
+          '<div class="note" style="margin-top:10px">If unsigned, this banner turns <b>red</b> and blocks any referral export until the disclosure is accepted.</div>'
+      : '<div class="queue-item" style="border-color:#f6cfd1;background:var(--cpp-red-50);display:flex;align-items:center;gap:11px"><span class="avatar" style="width:26px;height:26px;background:var(--cpp-red-600);color:#fff">' + ic('x') + '</span><div style="font-size:12.5px;color:var(--cpp-red-600)"><b>Release of Information — not on file</b><br>Referral export is blocked until signed.</div></div>' +
+          '<div class="note" style="margin-top:10px;border-left:3px solid var(--cpp-red-600)">Export is hard-blocked in code while ROI is unsigned.</div>';
+
+    return '<div class="breadcrumb"><a data-act="back-directory" href="#">‹ Directory</a> / <b>' + esc(p.id) + '</b></div>' +
+      '<div class="row row--between row--top" style="margin-bottom:16px">' +
+        '<div class="row gap-3"><span class="avatar avatar--lg">' + esc(initials(p.first)) + '</span>' +
+          '<div><h1 style="font-size:24px">' + esc(p.first) + '</h1><div class="muted" style="font-size:13px;margin-top:2px">Tracking ID ' + esc(p.id) + ' · ' + chip(p.status, p.tone) + '</div></div></div>' +
+        '<button class="pill-select pill-select--accent">' + ic('refresh-cw') + 'Update status' + ic('chevron-down') + '</button>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<div class="card card--pad"><div class="eyebrow" style="margin-bottom:12px">Demographics</div><div class="kv">' +
+          kv('Full name', p.first) + kv('Date of birth', p.dob) + kv('ZIP code', p.zip) +
+          kv('Resident county · <span style="color:var(--cpp-blue-600)">auto</span>', p.county) + '</div></div>' +
+        '<div class="card card--pad"><div class="eyebrow" style="margin-bottom:12px">Career progress track</div><div class="stack gap-2">' + tracks + '</div></div>' +
+        '<div class="card card--pad card--accent-warn"><div class="row row--between" style="margin-bottom:12px"><div class="eyebrow" style="color:var(--cpp-red-600)">Privacy hard-boundary · support box</div>' + chip('Barriers','warn') + '</div>' +
+          '<div class="row gap-2 row--wrap" style="margin-bottom:10px">' + barrierChips + '</div>' +
+          '<div class="note">Barrier tags are wiped from the active DB the instant external agency transmission concludes. No SSN, financial, or medical fields exist here — enforced in code.</div></div>' +
+        '<div class="card card--pad"><div class="eyebrow" style="margin-bottom:12px">External release verification node</div>' + roi + '</div>' +
+      '</div>';
+  }
+  function kv(k, v) { return '<div><div class="eyebrow k">' + k + '</div><div class="v">' + esc(v) + '</div></div>'; }
+
+  /* ---------------------------------------------------------- *
+   *  REFERRALS  (1i / 1j)
+   * ---------------------------------------------------------- */
+  function referralsView() {
+    var counts = D.referralCounts.map(function (c) { return chip(c.label + ' ' + c.n, c.tone); }).join('');
+    var rowsHtml = S.referrals.map(function (r) {
+      var selected = r.id === S.selectedReferral;
+      var main = '<tr class="is-clickable' + (selected ? ' is-selected' : '') + '" data-act="select-referral" data-id="' + r.id + '">' +
+        '<td><span class="strong">' + esc(r.participant) + '</span></td><td>' + esc(r.service) + '</td><td>' + esc(r.vendor) + '</td>' +
+        '<td>' + chip(String(r.days), r.days>=7?'warn':(r.status==='Completed'?'ok':'neutral')) + '</td>' +
+        '<td>' + chip(r.status, r.tone) + '</td></tr>';
+      if (!selected) return main;
+      var canRelease = r.status === 'Pending' || r.status === 'In Progress';
+      var panel = '<tr class="routing-row"><td colspan="5" style="padding:0;background:var(--cpp-blue-50)"><div style="padding:14px 16px;border-top:1px solid #dfe7f2">' +
+        '<div class="eyebrow" style="margin-bottom:8px">Internal routing · staff only</div>' +
+        '<textarea class="input" placeholder="Internal processing notes — track staff context here (separate from participant-visible fields)…"></textarea>' +
+        '<div class="row row--between" style="margin-top:10px"><div class="row gap-2">' +
+          '<button class="pill-select">' + ic('user') + 'Reassign' + ic('chevron-down') + '</button>' +
+          '<button class="pill-select">' + ic('flag') + 'Set status' + ic('chevron-down') + '</button></div>' +
+        '<div class="row gap-2"><button class="btn btn--ghost" data-act="decline-referral" data-id="' + r.id + '">Decline</button>' +
+          '<button class="btn btn--primary' + (canRelease?'':' is-disabled') + '" data-act="open-consent" data-id="' + r.id + '">Approve &amp; release ' + ic('arrow-up-right') + '</button></div>' +
+        '</div></div></td></tr>';
+      return main + panel;
+    }).join('');
+
+    return pageHead('Referral Handling Queue', '14 open · assigned to you &amp; your team') +
+      '<div class="filter-strip" style="margin-bottom:14px">' + counts + '</div>' +
+      '<div class="card card--flush"><table class="table"><thead><tr><th>Participant</th><th>Service type</th><th>Destination vendor</th><th>Days in queue</th><th>Status</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+      '<div class="note note--info" style="margin-top:12px">“Approve &amp; release” is the one red action — it opens the consent modal before any data leaves the platform.</div>';
+  }
+
+  function consentModal() {
+    var r = S.referrals.filter(function (x) { return x.id === S.modal.id; })[0];
+    if (!r) return '';
+    var ready = S.consentConfirmed; // ROI-on-file check is pre-satisfied & locked
+    return '<div class="modal-scrim' + (S.animModal ? ' anim' : '') + '" data-act="close-modal"><div class="modal" data-stop>' +
+      '<div class="modal__body">' +
+        '<div class="eyebrow" style="color:var(--cpp-red-600)">Release of information</div>' +
+        '<h2 style="font-size:19px">Confirm consent to release</h2>' +
+        '<div class="consent-quote">“Do we have <b>' + esc(r.participant) + '\'s</b> permission to release their information to <b>' + esc(r.vendor) + '</b>? They will reach out directly.”</div>' +
+        '<div class="consent-check is-on is-locked"><span class="check__box" style="background:var(--cpp-blue-600);border-color:var(--cpp-blue-600)">' + ic('check') + '</span><span style="font-size:13px;color:var(--text-heading)">Participant authorization on file (signed ROI)</span></div>' +
+        '<label class="consent-check' + (ready?' is-on':'') + '" data-act="toggle-consent"><span class="check__box' + (ready?'':'') + '" style="' + (ready?'background:var(--cpp-blue-600);border-color:var(--cpp-blue-600)':'') + '">' + ic('check') + '</span><span style="font-size:13px">I confirm this export is authorized</span></label>' +
+        '<div class="row" style="justify-content:flex-end;margin-top:4px"><button class="btn btn--ghost" data-act="close-modal">Cancel</button>' +
+          '<button class="btn btn--primary' + (ready?'':' is-disabled') + '" data-act="confirm-export" data-id="' + r.id + '">Approve &amp; export ' + ic('arrow-up-right') + '</button></div>' +
+        '<div class="note">Export stays disabled until both checks pass. Barrier data wipes after transmission completes.</div>' +
+      '</div></div></div>';
+  }
+
+  /* ---------------------------------------------------------- *
+   *  PROGRAMS  (1k / 1l / 1m)
+   * ---------------------------------------------------------- */
+  function programsView() {
+    var active = S.programs.filter(function (p) { return p.active; }).length;
+    var inactive = S.programs.length - active;
+    var rows = S.programs.map(function (p) {
+      var sel = S.program.mode === 'edit' && S.program.id === p.id;
+      return '<tr class="is-clickable' + (sel ? ' is-selected' : '') + '" data-act="edit-program" data-id="' + p.id + '">' +
+        '<td><span class="strong">' + esc(p.provider) + '</span></td><td>' + esc(p.credential) + '</td><td>' + esc(p.duration) + '</td><td>' + esc(p.cost) + '</td>' +
+        '<td>' + (p.active ? chip('Active','ok') : '<span class="dim" style="color:var(--text-faint)">Inactive</span>') + '</td></tr>';
+    }).join('');
+
+    var editor = S.program.mode ? programEditor() : programEmpty();
+
+    return pageHead('Training Program Catalog', esc(active) + ' active · ' + esc(inactive) + ' inactive',
+        '<button class="btn btn--primary" data-act="new-program">' + ic('plus') + 'New program</button>') +
+      '<div class="grid-side split" style="grid-template-columns:1.25fr 1fr;align-items:start">' +
+        '<div class="card card--flush"><table class="table"><thead><tr><th>Provider</th><th>Credential</th><th>Duration</th><th>Cost</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        editor +
+      '</div>' +
+      '<div class="note" style="margin-top:14px">Deactivating hides a program from job-seekers but keeps it visible to staff. Required-field validation blocks save on malformed URL / missing data.</div>' +
+      '<div class="grid-side split" style="grid-template-columns:1fr 1fr;margin-top:18px">' + ajcCard() + onetCard() + '</div>';
+  }
+
+  function programEmpty() {
+    return '<div class="card card--pad"><div class="empty">' + ic('graduation-cap') + '<div>Select a program to edit,<br>or add a new one.</div></div></div>';
+  }
+
+  function programEditor() {
+    var p = S.program.mode === 'edit' ? S.programs.filter(function (x) { return x.id === S.program.id; })[0] : { provider:'', category:D.credentialCategories[0], durationVal:'', cost:'', url:'', active:true };
+    if (!p) return programEmpty();
+    var isEdit = S.program.mode === 'edit';
+    var catOpts = D.credentialCategories.map(function (c) { return '<option' + (c===p.category?' selected':'') + '>' + esc(c) + '</option>'; }).join('');
+    return '<div class="card card--pad">' +
+      '<div class="row row--between" style="margin-bottom:14px"><div class="eyebrow">' + (isEdit ? 'Edit program' : 'New program') + '</div>' +
+        (isEdit ? chip('Editing · ' + p.provider.split(' ')[0], 'neutral') : chip('Draft','gold')) + '</div>' +
+      '<div class="stack gap-3">' +
+        field('Training provider name', '<input class="input" id="pf-provider" value="' + esc(p.provider) + '" placeholder="e.g. TCAT Livingston">') +
+        '<div class="row gap-3">' +
+          field('Credential category', '<div class="select-wrap"><select class="select" id="pf-cat">' + catOpts + '</select>' + ic('chevron-down') + '</div>') +
+          field('Duration span', '<input class="input" id="pf-dur" value="' + esc(p.durationVal) + '" placeholder="8 weeks">') +
+        '</div>' +
+        '<div class="row gap-3">' +
+          field('Local total cost', '<input class="input" id="pf-cost" value="' + esc(p.cost) + '" placeholder="$1,200">') +
+          field('Application URL node', '<input class="input" id="pf-url" value="' + esc(p.url) + '" placeholder="provider.edu/apply">') +
+        '</div>' +
+      '</div>' +
+      '<div class="row row--between" style="margin-top:16px">' +
+        (isEdit ? '<button class="btn btn--primary" data-act="toggle-program-active" data-id="' + p.id + '">' + (p.active ? 'Deactivate' : 'Reactivate') + '</button>' : '<span></span>') +
+        '<div class="row gap-2"><button class="btn btn--ghost" data-act="cancel-program">Cancel</button>' +
+          '<button class="btn btn--brand" data-act="save-program">' + ic('check') + 'Save</button></div>' +
+      '</div></div>';
+  }
+  function field(label, control) { return '<div class="field"><span class="field-label">' + label + '</span>' + control + '</div>'; }
+
+  function ajcCard() {
+    var loc = S.ajc.map(function (a) {
+      var tags = a.tags.map(function (t) { return chip(t, 'ok'); }).join('') +
+        '<button class="chip chip--neutral" data-act="add-ajc-tag" data-id="' + a.id + '" style="cursor:pointer">' + ic('plus') + 'add tag</button>';
+      var hours = a.hours.map(function (h) { return chip(h, 'neutral'); }).join('');
+      return '<div class="queue-item" style="padding:14px">' +
+        '<div class="row row--between" style="margin-bottom:10px"><b style="font-size:14px;color:var(--text-heading)">' + esc(a.name) + '</b>' +
+          '<button class="chip ' + (a.live?'chip--ok':'chip--neutral') + '" data-act="toggle-ajc-live" data-id="' + a.id + '" style="cursor:pointer">' + (a.live?'Live':'Offline') + '</button></div>' +
+        '<div class="eyebrow" style="font-size:9px;margin-bottom:4px">Address (matched)</div>' +
+        '<div class="input" style="margin-bottom:10px;display:flex;align-items:center">' + esc(a.address) + '</div>' +
+        '<div class="eyebrow" style="font-size:9px;margin-bottom:6px">Hours of operation</div>' +
+        '<div class="row gap-2 row--wrap" style="margin-bottom:12px">' + hours + '</div>' +
+        '<div class="eyebrow" style="font-size:9px;margin-bottom:6px">Service tags</div>' +
+        '<div class="row gap-2 row--wrap">' + tags + '</div></div>';
+    }).join('');
+    return '<div class="card card--pad">' +
+      '<div class="row row--between" style="margin-bottom:4px"><h3 style="font-size:18px">AJC Locations &amp; Services</h3>' +
+        '<button class="btn btn--sm btn--primary" data-act="add-ajc-location">' + ic('plus') + 'Location</button></div>' +
+      '<div class="muted" style="font-size:13px;margin-bottom:14px">' + S.ajc.length + ' centers · reflects live to job-seeker views</div>' +
+      '<div class="stack gap-3">' + loc + '</div>' +
+      '<div class="note" style="margin-top:12px">Tag &amp; hour edits publish instantly to the participant-facing AJC Services page.</div></div>';
+  }
+
+  function onetCard() {
+    var o = S.onet;
+    var statusText = o.running ? 'Syncing… ' + o.pct + '%' : (o.pct === 100 ? 'Complete — taxonomy up to date' : 'Idle — no sync running');
+    return '<div class="card card--pad">' +
+      '<h3 style="font-size:18px">O*NET Taxonomy Sync</h3>' +
+      '<div class="muted" style="font-size:13px;margin-bottom:14px">US Dept. of Labor occupation &amp; skills data</div>' +
+      '<div class="card card--pad" style="text-align:center;box-shadow:none;background:var(--color-surface-tint)">' +
+        '<div class="avatar avatar--lg" style="margin:0 auto 14px;background:var(--cpp-blue-100);color:var(--cpp-blue-600)">' + ic('refresh-cw', o.running ? 'spin' : '') + '</div>' +
+        '<div class="stack gap-2" style="align-items:center;margin-bottom:16px">' +
+          '<div class="row gap-2"><span class="eyebrow" style="font-size:9px">Current version</span>' + chip(o.version,'neutral') + '</div>' +
+          '<div class="row gap-2"><span class="eyebrow" style="font-size:9px">Last synced</span><span style="font-size:12.5px;color:var(--text-body)">' + esc(o.lastSync) + '</span></div>' +
+        '</div>' +
+        '<button class="btn btn--primary btn--block' + (o.running?' is-disabled':'') + '" data-act="onet-sync">' + (o.running ? 'Syncing…' : 'Run manual sync now') + '</button>' +
+        '<div style="margin-top:14px;text-align:left"><div class="eyebrow" style="font-size:9px;margin-bottom:6px">Status</div>' +
+          '<div class="progress"><div class="progress__fill' + (o.pct===100?' progress__fill--green':'') + '" style="width:' + o.pct + '%"></div></div>' +
+          '<div class="muted" style="font-size:12.5px;margin-top:6px">' + statusText + '</div></div>' +
+      '</div>' +
+      '<div class="note" style="margin-top:12px">Runs background-isolated from live sessions — participants\' active work is never disrupted mid-sync. O*NET attribution shown per API terms.</div></div>';
+  }
+
+  /* ---------------------------------------------------------- *
+   *  REPORTING  (1n)
+   * ---------------------------------------------------------- */
+  function reportingView() {
+    var r = S.report;
+    var outputs = r.outputs.map(function (o) {
+      return '<label class="check' + (o.on?' is-on':'') + '" data-act="toggle-report-output" data-key="' + o.key + '"><span class="check__box">' + ic('check') + '</span>' + esc(o.label) + '</label>';
+    }).join('');
+    var bars = r.chart.map(function (v, i) {
+      var t = i === r.chart.length-1 ? ' chart__bar--green' : '';
+      return '<div class="chart__bar' + t + '" style="height:' + (14 + v*1.3) + 'px"></div>';
+    }).join('');
+
+    return pageHead('Compliance &amp; Reporting Hub', 'Build a data extract for grant filing backup') +
+      '<div class="grid-side split" style="grid-template-columns:280px 1fr;align-items:start">' +
+        '<div class="card card--pad">' +
+          '<div class="eyebrow" style="margin-bottom:12px">Data selection filters</div>' +
+          '<div class="field" style="margin-bottom:12px"><span class="field-label">Reporting period</span>' +
+            '<div class="row gap-2"><input class="input" type="date" value="2026-04-01"><input class="input" type="date" value="2026-06-30"></div></div>' +
+          field('County boundary', '<div class="select-wrap"><select class="select"><option>Putnam County</option><option>All UCLWDB counties</option></select>' + ic('chevron-down') + '</div>') +
+          '<div class="eyebrow" style="font-size:9px;margin:14px 0 8px">Program output</div>' +
+          '<div class="stack gap-2">' + outputs + '</div>' +
+        '</div>' +
+        '<div class="stack gap-4">' +
+          '<div class="card card--pad"><div class="eyebrow" style="margin-bottom:12px">Visual performance overview</div>' +
+            '<div class="chart" style="height:150px">' + bars + '</div>' +
+            '<div class="row" style="gap:26px;margin-top:14px">' +
+              reportStat(r.enrolled, 'Enrolled (period)') + reportStat(r.delta, 'vs. baseline', 'green') + reportStat(r.referralsClosed, 'Referrals closed') +
+            '</div></div>' +
+          '<div class="card card--pad card--accent-warn"><div class="row row--between row--wrap gap-3">' +
+            '<div><div class="eyebrow" style="color:var(--cpp-red-600)">Export</div><div class="muted" style="font-size:13px;margin-top:3px">Raw, un-styled file for government portal submission</div></div>' +
+            '<div class="row gap-2"><div class="select-wrap"><select class="select" data-act-change="report-fmt" style="width:auto;padding-right:30px"><option>.csv</option><option>.xlsx</option></select>' + ic('chevron-down') + '</div>' +
+              '<button class="btn btn--primary" data-act="export-report">Export WIOA report ' + ic('download') + '</button></div>' +
+          '</div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="note note--info" style="margin-top:14px">Analyst role lands here by default. Export produces cleanly-formatted raw tabular data — no platform styling — for manual federal grant filing backup.</div>';
+  }
+  function reportStat(val, label, tone) {
+    return '<div><div class="stat__val' + (tone==='green'?' stat__val--green':'') + '" style="font-size:24px">' + esc(val) + '</div><div class="muted" style="font-size:12px">' + esc(label) + '</div></div>';
+  }
+
+  /* ---------------------------------------------------------- *
+   *  USER MANAGEMENT  (1o)
+   * ---------------------------------------------------------- */
+  function usersView() {
+    var rows = S.users.map(function (u) {
+      var actions = u.pending
+        ? '<div class="row gap-2"><button class="btn btn--sm btn--ghost" data-act="user-action" data-kind="resend" data-id="' + u.id + '">Resend</button>' +
+          '<button class="btn btn--sm btn--ghost" data-act="user-action" data-kind="revoke" data-id="' + u.id + '" style="color:var(--cpp-red-600)">Revoke</button></div>'
+        : '<button class="icon-btn" style="width:30px;height:30px" data-act="user-action" data-kind="menu" data-id="' + u.id + '">' + ic('more-horizontal') + '</button>';
+      var dim = (u.deactivated || u.pending) ? ' class="dim"' : '';
+      return '<tr><td' + (u.deactivated?' class="dim"':'') + '>' + esc(u.name) + '</td><td' + dim + '>' + esc(u.email) + '</td>' +
+        '<td>' + chip(u.role, u.roleTone) + '</td>' +
+        '<td>' + (u.statusTone==='neutral' && u.deactivated ? '<span class="dim">Deactivated</span>' : chip(u.status, u.statusTone)) + '</td>' +
+        '<td class="dim">' + esc(u.last) + '</td><td>' + actions + '</td></tr>';
+    }).join('');
+
+    return pageHead('User Management', esc(D.userCounts.active) + ' active · ' + esc(D.userCounts.pending) + ' pending · ' + esc(D.userCounts.deactivated) + ' deactivated',
+        '<button class="btn btn--primary" data-act="invite-user">' + ic('user-plus') + 'Invite staff</button>') +
+      '<div class="card card--flush"><table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="row gap-2" style="margin-top:14px"><button class="pill-select">' + ic('users') + 'Change role' + ic('chevron-down') + '</button>' +
+        '<button class="btn" data-act="toast-demo" data-msg="Password reset link sent">Reset password</button>' +
+        '<button class="btn btn--primary" data-act="toast-demo" data-msg="Account deactivated · user logged out">Deactivate account</button></div>' +
+      '<div class="note note--info" style="margin-top:12px">Deactivate logs the user out immediately and blocks re-login. Invites expire in 72h. Super Admin is the only role that can onboard new staff.</div>';
+  }
+
+  function inviteModal() {
+    var roleOpts = ['Program Admin','Case Manager','Reporting Analyst','Super Admin'].map(function (r) { return '<option>' + r + '</option>'; }).join('');
+    return '<div class="modal-scrim' + (S.animModal ? ' anim' : '') + '" data-act="close-modal"><div class="modal" data-stop>' +
+      '<div class="modal__body">' +
+        '<div class="eyebrow" style="color:var(--cpp-blue-600)">Provision staff</div>' +
+        '<h2 style="font-size:19px">Invite a staff member</h2>' +
+        field('Work email', '<input class="input" id="inv-email" type="email" placeholder="name@uclwdb.org">') +
+        field('Assign role', '<div class="select-wrap"><select class="select" id="inv-role">' + roleOpts + '</select>' + ic('chevron-down') + '</div>') +
+        '<div class="note">A one-time invitation link (expires in 72h) is emailed automatically. Every provisioning action is audit-logged.</div>' +
+        '<div class="row" style="justify-content:flex-end;margin-top:4px"><button class="btn btn--ghost" data-act="close-modal">Cancel</button>' +
+          '<button class="btn btn--primary" data-act="submit-invite">' + ic('send') + 'Send invite</button></div>' +
+      '</div></div></div>';
+  }
+
+  /* ---------------------------------------------------------- *
+   *  RENDER
+   * ---------------------------------------------------------- */
+  function modalLayer() {
+    if (!S.modal) return '';
+    if (S.modal.type === 'consent') return consentModal();
+    if (S.modal.type === 'invite') return inviteModal();
+    if (S.modal.type === 'account') return accountModal(D.roles[S.role]);
+    if (S.modal.type === 'changepw') return changePwModal();
+    if (S.modal.type === 'twofactor') return twoFactorModal();
+    return '';
+  }
+  function menuLayer() {
+    if (!S.authed || !S.profileMenu) return '';
+    return '<div class="menu-scrim" data-act="close-profile-menu"></div>' + profileMenu(D.roles[S.role]);
+  }
+  function toastsHtml() {
+    return '<div class="toast-wrap">' + S.toasts.map(function (t) {
+      var anim = t._shown ? '' : ' anim'; t._shown = true;
+      return '<div class="toast toast--' + t.tone + anim + (t.leaving?' leaving':'') + '">' + ic(t.icon) + '<span>' + esc(t.msg) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function render() {
+    var root = document.getElementById('root');
+    var html = S.authed ? shell(routeView()) : authView();
+    root.innerHTML = html + menuLayer() + modalLayer() + toastsHtml();
+    S.animModal = false; S.animMenu = false; // entrance plays once; subsequent re-renders keep it static
+    if (window.lucide) window.lucide.createIcons();
+    // restore focus to search after re-render
+    if (S.focus) {
+      var elx = document.getElementById(S.focus);
+      if (elx) { elx.focus(); try { var v = elx.value; elx.value = ''; elx.value = v; } catch (e) {} }
+      S.focus = null;
+    }
+    document.title = S.authed ? 'CPP Admin · ' + (D.nav.filter(function(n){return n.id===S.route;})[0]||{label:''}).label : 'Career Pathway Pro — Staff Portal';
+  }
+  function renderToasts() {
+    var w = document.querySelector('.toast-wrap');
+    if (w) w.outerHTML = toastsHtml();
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  /* ---------------------------------------------------------- *
+   *  EVENTS
+   * ---------------------------------------------------------- */
+  function findProgramFromForm() {
+    return {
+      provider: (document.getElementById('pf-provider')||{}).value || '',
+      category: (document.getElementById('pf-cat')||{}).value || '',
+      durationVal: (document.getElementById('pf-dur')||{}).value || '',
+      cost: (document.getElementById('pf-cost')||{}).value || '',
+      url: (document.getElementById('pf-url')||{}).value || '',
+    };
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act]');
+    if (!t) return;
+    var act = t.getAttribute('data-act');
+    var id = t.getAttribute('data-id');
+
+    switch (act) {
+      case 'auth-step': S.authStep = t.getAttribute('data-step'); render(); break;
+      case 'enter':
+        S.authed = true; S.route = D.landingByRole[S.role] || 'dashboard'; render();
+        setTimeout(function(){ toast('Signed in securely · ' + D.roles[S.role].name, 'ok', 'shield-check'); }, 150); break;
+
+      case 'toggle-sidebar': S.sidebarOpen = !S.sidebarOpen; render(); break;
+      case 'nav': {
+        var n = D.nav.filter(function (x) { return x.id === t.getAttribute('data-route'); })[0];
+        if (n && n.roles.indexOf(S.role) === -1) { toast('“' + n.label + '” is not available for ' + D.roles[S.role].name, 'info', 'lock'); break; }
+        S.route = t.getAttribute('data-route'); S.profileId = null; S.sidebarOpen = false; render(); break;
+      }
+      case 'dash-layout': S.dashLayout = t.getAttribute('data-layout'); render(); break;
+
+      case 'open-participant': S.profileId = id; render(); break;
+      case 'back-directory': e.preventDefault(); S.profileId = null; render(); break;
+      case 'filter-status': { var s = t.getAttribute('data-status'); S.statusFilter = (s === S.statusFilter || s === '') ? null : s; render(); break; }
+
+      case 'select-referral': S.selectedReferral = (S.selectedReferral === id ? null : id); render(); break;
+      case 'open-consent': {
+        if (t.classList.contains('is-disabled')) break;
+        S.modal = { type: 'consent', id: id }; S.consentConfirmed = false; S.animModal = true; render(); break;
+      }
+      case 'toggle-consent': e.preventDefault(); S.consentConfirmed = !S.consentConfirmed; render(); break;
+      case 'confirm-export': {
+        if (!S.consentConfirmed) break;
+        var rr = S.referrals.filter(function (x) { return x.id === id; })[0];
+        if (rr) { rr.status = 'Completed'; rr.tone = 'ok'; rr.days = 0; }
+        S.modal = null; render();
+        toast('Referral exported to ' + (rr ? rr.vendor : 'vendor') + ' · barrier data wiped', 'ok', 'check-circle-2'); break;
+      }
+      case 'decline-referral': {
+        var dr = S.referrals.filter(function (x) { return x.id === id; })[0];
+        if (dr) { dr.status = 'Declined'; dr.tone = 'neutral'; } render(); toast('Referral declined', 'info', 'x-circle'); break;
+      }
+      case 'close-modal': S.modal = null; render(); break;
+
+      case 'toggle-profile-menu': S.profileMenu = !S.profileMenu; S.animMenu = S.profileMenu; render(); break;
+      case 'close-profile-menu': S.profileMenu = false; render(); break;
+      case 'open-account': S.profileMenu = false; S.modal = { type: 'account' }; S.animModal = true; render(); break;
+      case 'open-changepw': S.profileMenu = false; S._cpw = ''; S.modal = { type: 'changepw' }; S.animModal = true; render(); break;
+      case 'open-twofactor': S.profileMenu = false; S.modal = { type: 'twofactor' }; S.animModal = true; render(); break;
+      case 'submit-changepw': {
+        var np = (document.getElementById('cpw-new') || {}).value || '';
+        var cf = (document.getElementById('cpw-confirm') || {}).value || '';
+        var strong = np.length >= 12 && /[A-Z]/.test(np) && /[0-9]/.test(np) && /[^A-Za-z0-9]/.test(np);
+        if (!strong) { toast('Password must meet all four requirements', 'info', 'triangle-alert'); break; }
+        if (np !== cf) { toast('New passwords don\'t match', 'info', 'triangle-alert'); break; }
+        S._cpw = ''; S.modal = null; render(); toast('Password updated · expires in 90 days', 'ok', 'shield-check'); break;
+      }
+      case 'regen-recovery': toast('New backup recovery codes generated', 'ok', 'refresh-cw'); break;
+      case 'logout': {
+        S.authed = false; S.authStep = 'login'; S.profileMenu = false; S.modal = null;
+        S.route = 'dashboard'; S.profileId = null; render();
+        toast('You\'ve been signed out securely', 'info', 'log-out'); break;
+      }
+
+      case 'new-program': S.program = { mode: 'create', id: null }; render(); break;
+      case 'edit-program': S.program = { mode: 'edit', id: id }; render(); break;
+      case 'cancel-program': S.program = { mode: null, id: null }; render(); break;
+      case 'save-program': {
+        var f = findProgramFromForm();
+        if (!f.provider.trim()) { toast('Provider name is required', 'info', 'triangle-alert'); break; }
+        if (f.url && !/^([\w-]+\.)+[\w-]+(\/.*)?$/.test(f.url.replace(/^https?:\/\//,''))) { toast('Application URL looks malformed', 'info', 'triangle-alert'); break; }
+        if (S.program.mode === 'edit') {
+          var pe = S.programs.filter(function (x) { return x.id === S.program.id; })[0];
+          if (pe) { pe.provider=f.provider; pe.category=f.category; pe.credential=f.category; pe.durationVal=f.durationVal; pe.duration=f.durationVal; pe.cost=f.cost; pe.url=f.url; }
+        } else {
+          S.programs.push({ id:'p'+(Date.now()), provider:f.provider, credential:f.category, category:f.category, duration:f.durationVal, durationVal:f.durationVal, cost:f.cost, url:f.url, active:true });
+        }
+        S.program = { mode: null, id: null }; render(); toast('Program saved · live to job-seeker views', 'ok', 'check-circle-2'); break;
+      }
+      case 'toggle-program-active': {
+        var pt = S.programs.filter(function (x) { return x.id === id; })[0];
+        if (pt) { pt.active = !pt.active; } render(); toast(pt && pt.active ? 'Program reactivated' : 'Program deactivated · hidden from job-seekers', 'info', 'eye-off'); break;
+      }
+
+      case 'add-ajc-tag': { var at = S.ajc.filter(function (x) { return x.id === id; })[0]; if (at) at.tags.push('New service'); render(); break; }
+      case 'toggle-ajc-live': { var al = S.ajc.filter(function (x) { return x.id === id; })[0]; if (al) al.live = !al.live; render(); break; }
+      case 'add-ajc-location': { S.ajc.push({ id:'a'+Date.now(), name:'New AJC center', live:false, address:'Address pending match', hours:['Hours TBD'], tags:[] }); render(); toast('Location draft added', 'info', 'map-pin'); break; }
+
+      case 'onet-sync': runOnetSync(); break;
+
+      case 'toggle-report-output': { e.preventDefault(); var o = S.report.outputs.filter(function (x) { return x.key === t.getAttribute('data-key'); })[0]; if (o) o.on = !o.on; render(); break; }
+      case 'export-report': {
+        var picked = S.report.outputs.filter(function (x) { return x.on; }).length;
+        if (!picked) { toast('Select at least one program output', 'info', 'triangle-alert'); break; }
+        toast('Generating ' + S.reportFmt + ' extract…', 'info', 'loader');
+        setTimeout(function () { toast('WIOA report ready · ' + picked + ' datasets (' + S.reportFmt + ')', 'ok', 'check-circle-2'); }, 1100); break;
+      }
+
+      case 'invite-user': S.modal = { type: 'invite' }; S.animModal = true; render(); break;
+      case 'submit-invite': {
+        var email = (document.getElementById('inv-email')||{}).value || '';
+        var role = (document.getElementById('inv-role')||{}).value || 'Program Admin';
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Enter a valid work email', 'info', 'triangle-alert'); break; }
+        S.users.splice(S.users.length ? S.users.length - (S.users.filter(function(u){return u.deactivated;}).length) : 0, 0,
+          { id:'u'+Date.now(), name:'—', email:email, role:role, roleTone:'neutral', status:'Pending invite', statusTone:'gold', last:'—', pending:true });
+        S.modal = null; render(); toast('Invitation sent to ' + email + ' · expires in 72h', 'ok', 'send'); break;
+      }
+      case 'user-action': {
+        var kind = t.getAttribute('data-kind');
+        if (kind === 'revoke') { S.users = S.users.filter(function (u) { return u.id !== id; }); render(); toast('Invite revoked', 'info', 'x-circle'); }
+        else if (kind === 'resend') { toast('Invite re-sent · expires in 72h', 'ok', 'send'); }
+        else { toast('Row menu: change role · reset password · deactivate', 'info', 'more-horizontal'); }
+        break;
+      }
+      case 'toast-demo': toast(t.getAttribute('data-msg'), 'info', 'info'); break;
+    }
+  });
+
+  // stop modal content clicks from closing scrim
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-stop]') && !e.target.closest('[data-act]')) e.stopPropagation();
+  }, true);
+
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.getAttribute('data-act-input') === 'participant-search') { S.q = el.value; S.focus = 'participant-search'; render(); }
+    else if (el.getAttribute('data-act-input') === 'pw') {
+      S._pw = el.value;
+      var s = 0; if (el.value.length >= 12) s++; if (/[A-Z]/.test(el.value)) s++; if (/[0-9]/.test(el.value)) s++; if (/[^A-Za-z0-9]/.test(el.value)) s++;
+      S._pwStrength = s; S.focus = 'pw1'; render();
+    }
+    else if (el.getAttribute('data-act-input') === 'cpw') { S._cpw = el.value; S.focus = 'cpw-new'; render(); }
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.getAttribute('data-act-change') === 'set-role') {
+      S.role = el.value; S.route = D.landingByRole[S.role] || 'dashboard'; S.profileId = null; render();
+      toast('Viewing as ' + D.roles[S.role].name + ' — sidebar reflects their access', 'info', 'user-cog');
+    } else if (el.getAttribute('data-act-change') === 'report-fmt') { S.reportFmt = el.value; }
+  });
+
+  // OTP auto-advance
+  document.addEventListener('keyup', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('otp-cell')) return;
+    var cells = Array.prototype.slice.call(document.querySelectorAll('.otp-cell'));
+    var i = cells.indexOf(e.target);
+    if (e.key === 'Backspace' && !e.target.value && i > 0) cells[i-1].focus();
+    else if (e.target.value && i < cells.length - 1) cells[i+1].focus();
+  });
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.modal) { S.modal = null; render(); } });
+
+  function runOnetSync() {
+    if (S.onet.running) return;
+    S.onet.running = true; S.onet.pct = 0; render();
+    var iv = setInterval(function () {
+      S.onet.pct = Math.min(100, S.onet.pct + Math.round(8 + Math.random() * 14));
+      if (S.onet.pct >= 100) {
+        clearInterval(iv);
+        S.onet.pct = 100; S.onet.running = false; S.onet.version = 'O*NET 28.4';
+        var now = new Date();
+        var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        var hh = String(now.getHours()).padStart(2,'0'), mm = String(now.getMinutes()).padStart(2,'0');
+        S.onet.lastSync = now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ' · ' + hh + ':' + mm + ' ET';
+        render(); toast('O*NET taxonomy synced · now at 28.4', 'ok', 'check-circle-2');
+      } else render();
+    }, 280);
+  }
+
+  /* ---------------------------------------------------------- *
+   *  BOOT
+   * ---------------------------------------------------------- */
+  render();
+})();
+
+</script>
+</body>
+</html>
