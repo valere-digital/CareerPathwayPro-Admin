@@ -464,12 +464,18 @@ textarea.input { height: auto; min-height: 64px; padding: 10px 13px; line-height
 /* filter chip strip */
 .filter-strip { display: flex; flex-wrap: wrap; gap: 7px; }
 .filter-chip {
+  display: inline-flex; align-items: center; gap: 6px;
   font-size: var(--text-xs); font-weight: var(--fw-medium); padding: 5px 12px; border-radius: var(--radius-pill);
   border: 1.5px solid var(--border-default); background: var(--color-surface); color: var(--text-muted); cursor: pointer;
   transition: all .12s ease;
 }
+.filter-chip .lucide { width: 14px; height: 14px; }
 .filter-chip:hover { border-color: var(--cpp-slate-400); }
 .filter-chip.is-on { background: var(--cpp-blue-600); border-color: var(--cpp-blue-600); color: #fff; }
+
+/* archived local-resource rows — dimmed but still visible in admin history */
+.table tbody tr.is-archived td:not(:last-child) { opacity: .55; }
+.table tbody tr.is-archived .strong { font-weight: var(--fw-medium); }
 
 /* mini queue / list item */
 .queue-item { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; background: var(--color-surface); }
@@ -613,6 +619,7 @@ CPP.nav = [
   { id: 'participants', label: 'Participant Directory', icon: 'users',           roles: ['SA','CM','AN'],      rbac: 'SA·CM·AN' },
   { id: 'referrals',  label: 'Referral Queue',         icon: 'git-branch',       roles: ['SA','CM'],           rbac: 'SA·CM' },
   { id: 'programs',   label: 'Program & Service',      icon: 'graduation-cap',   roles: ['SA','PA'],           rbac: 'SA·PA' },
+  { id: 'resources',  label: 'Local Resources',        icon: 'heart-handshake',  roles: ['SA','PA'],           rbac: 'SA·PA' },
   { id: 'reporting',  label: 'Compliance & Reporting', icon: 'file-text',        roles: ['SA','AN'],           rbac: 'SA·AN' },
   { id: 'users',      label: 'User Management',        icon: 'shield',           roles: ['SA'],                rbac: 'SA', locked: true },
 ];
@@ -688,6 +695,31 @@ CPP.programs = [
 ];
 CPP.credentialCategories = ['CNA cert','AAS Nursing','Welding cert','CDL-A','Medical Assistant','IT Support cert'];
 
+/* Local support resources — barrier-related services participants can be
+   connected to. `needs` uses the SAME barrier-tag vocabulary as
+   participants[].barriers so matching/service surfacing can intersect them.
+   Deactivated (active:false) resources stay in admin history but are never
+   surfaced to participant/service matching. */
+CPP.resourceTypes = ['Transportation','Childcare','Housing','Community org'];
+CPP.resourceNeeds = ['Transportation gaps','Childcare needs','Housing instability','Food insecurity','General support'];
+CPP.resources = [
+  { id: 'lr1', name: 'UC Rural Transit', type: 'Transportation', needs: ['Transportation gaps'],
+    county: 'Putnam', city: 'Cookeville', contact: '(931) 555-0142', url: 'ucruraltransit.org',
+    note: 'Mon–Fri fixed routes + on-demand rides to training sites', active: true },
+  { id: 'lr2', name: 'Putnam Family Services', type: 'Childcare', needs: ['Childcare needs'],
+    county: 'Putnam', city: 'Cookeville', contact: '(931) 555-0198', url: 'putnamfamily.org',
+    note: 'Sliding-scale childcare vouchers for enrolled participants', active: true },
+  { id: 'lr3', name: 'Upper Cumberland Housing Coalition', type: 'Housing', needs: ['Housing instability'],
+    county: 'Putnam', city: 'Cookeville', contact: '(931) 555-0231', url: 'uchousing.org',
+    note: 'Emergency + transitional housing placement', active: true },
+  { id: 'lr4', name: 'Cookeville Community Aid Network', type: 'Community org', needs: ['General support','Food insecurity'],
+    county: 'Putnam', city: 'Cookeville', contact: '(931) 555-0177', url: 'cookevilleaid.org',
+    note: 'Wraparound referrals — food pantry, utilities, clothing', active: true },
+  { id: 'lr5', name: 'Sparta Ride Share Co-op', type: 'Transportation', needs: ['Transportation gaps'],
+    county: 'White', city: 'Sparta', contact: '(931) 555-0260', url: 'spartarideshare.org',
+    note: 'Volunteer-driver network — pilot, limited capacity', active: false },
+];
+
 CPP.ajc = [
   { id: 'a1', name: 'AJC Cookeville', live: true,  address: '1000 Neal St, Cookeville TN 38501', hours: ['M–F 8–5','Sat closed'], tags: ['Career counseling','Résumé help','WIOA intake'] },
   { id: 'a2', name: 'AJC Livingston', live: true,  address: '215 W Main St, Livingston TN 38570', hours: ['M–F 8–4:30','Sat closed'], tags: ['Career counseling','Job search lab'] },
@@ -743,6 +775,13 @@ CPP.currentUser = { name: 'Dana K.', initials: 'DK', email: 'dana.k@uclwdb.org' 
     referrals: JSON.parse(JSON.stringify(D.referrals)),
     program: { mode: null, id: null },
     programs: JSON.parse(JSON.stringify(D.programs)),
+    resource: { mode: null, id: null },       // local-resource editor: create | edit
+    resourceDraft: { needs: [] },              // working copy of the served-needs multi-select
+    resources: JSON.parse(JSON.stringify(D.resources)),
+    resourceType: null,                        // resource type filter chip
+    resourceShowArchived: false,               // reveal deactivated resources (admin history)
+    matchNeed: 'Transportation gaps',          // matching preview: barrier need
+    matchCounty: 'Putnam',                     // matching preview: location
     ajc: JSON.parse(JSON.stringify(D.ajc)),
     onet: { running: false, pct: 0, lastSync: D.onet.lastSync, version: D.onet.version },
     report: JSON.parse(JSON.stringify(D.report)),
@@ -1027,6 +1066,7 @@ CPP.currentUser = { name: 'Dana K.', initials: 'DK', email: 'dana.k@uclwdb.org' 
       case 'participants': return S.profileId ? profileView() : directoryView();
       case 'referrals':    return referralsView();
       case 'programs':     return programsView();
+      case 'resources':    return resourcesView();
       case 'reporting':    return reportingView();
       case 'users':        return usersView();
       default:             return dashboardView();
@@ -1324,6 +1364,126 @@ CPP.currentUser = { name: 'Dana K.', initials: 'DK', email: 'dana.k@uclwdb.org' 
   }
 
   /* ---------------------------------------------------------- *
+   *  LOCAL RESOURCES  — barrier-related support services
+   * ---------------------------------------------------------- */
+  var RES_TYPE_TONE = { 'Transportation':'neutral', 'Childcare':'gold', 'Housing':'ok', 'Community org':'role' };
+  var RES_TYPE_ICON = { 'Transportation':'bus', 'Childcare':'baby', 'Housing':'home', 'Community org':'users' };
+
+  function resourcesView() {
+    var active = S.resources.filter(function (r) { return r.active; }).length;
+    var archived = S.resources.length - active;
+
+    var chips = ['All'].concat(D.resourceTypes).map(function (tp) {
+      var on = (tp === 'All' && !S.resourceType) || tp === S.resourceType;
+      return '<button class="filter-chip' + (on ? ' is-on' : '') + '" data-act="filter-resource-type" data-type="' + esc(tp === 'All' ? '' : tp) + '">' + esc(tp) + '</button>';
+    }).join('');
+
+    var visible = S.resources.filter(function (r) {
+      if (!r.active && !S.resourceShowArchived) return false;
+      if (S.resourceType && r.type !== S.resourceType) return false;
+      return true;
+    });
+
+    var rows = visible.length ? visible.map(function (r) {
+      var sel = S.resource.mode === 'edit' && S.resource.id === r.id;
+      var needTags = r.needs.map(function (n) { return chip(n, 'warn'); }).join(' ');
+      return '<tr class="is-clickable' + (sel ? ' is-selected' : '') + (r.active ? '' : ' is-archived') + '" data-act="edit-resource" data-id="' + r.id + '">' +
+        '<td><span class="strong">' + esc(r.name) + '</span></td>' +
+        '<td>' + chip(r.type, RES_TYPE_TONE[r.type] || 'neutral', RES_TYPE_ICON[r.type]) + '</td>' +
+        '<td><div class="row gap-2 row--wrap">' + needTags + '</div></td>' +
+        '<td class="dim">' + esc(r.city + ' · ' + r.county) + '</td>' +
+        '<td>' + (r.active ? chip('Active','ok') : chip('Archived','neutral','archive')) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5"><div class="empty">' + ic('heart-handshake') + '<div>No resources match this filter.</div></td></tr>';
+
+    var editor = S.resource.mode ? resourceEditor() : resourceEmpty();
+
+    return pageHead('Local Resources', esc(active) + ' active · ' + esc(archived) + ' archived · barrier-related support services',
+        '<button class="btn btn--primary" data-act="new-resource">' + ic('plus') + 'New resource</button>') +
+      '<div class="row row--between row--wrap" style="margin-bottom:14px;align-items:center">' +
+        '<div class="filter-strip" style="margin:0">' + chips + '</div>' +
+        '<label class="check' + (S.resourceShowArchived ? ' is-on' : '') + '" data-act="toggle-show-archived" style="margin:0"><span class="check__box">' + ic('check') + '</span>Show archived</label>' +
+      '</div>' +
+      '<div class="grid-side split" style="grid-template-columns:1.35fr 1fr;align-items:start">' +
+        '<div class="card card--flush"><table class="table"><thead><tr><th>Resource</th><th>Type</th><th>Serves</th><th>Location</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        editor +
+      '</div>' +
+      '<div class="note" style="margin-top:14px">Archiving keeps a resource in admin history but removes it from participant/service matching. Required-field validation blocks save on a missing name, no support need selected, or a malformed URL.</div>' +
+      resourceMatchCard();
+  }
+
+  function resourceEmpty() {
+    return '<div class="card card--pad"><div class="empty">' + ic('heart-handshake') + '<div>Select a resource to edit,<br>or add a new one.</div></div></div>';
+  }
+
+  function resourceEditor() {
+    var isEdit = S.resource.mode === 'edit';
+    if (isEdit && !S.resources.filter(function (x) { return x.id === S.resource.id; })[0]) return resourceEmpty();
+    var active = isEdit ? S.resources.filter(function (x) { return x.id === S.resource.id; })[0].active : true;
+    var d = S.resourceDraft;   // working copy — survives need-toggle re-renders so typed text isn't lost
+
+    var typeOpts = D.resourceTypes.map(function (t) { return '<option' + (t===d.type?' selected':'') + '>' + esc(t) + '</option>'; }).join('');
+    var countyOpts = ['Putnam','White','Overton','Fentress'].map(function (c) { return '<option' + (c===d.county?' selected':'') + '>' + esc(c) + '</option>'; }).join('');
+    var needToggles = D.resourceNeeds.map(function (n) {
+      var on = d.needs.indexOf(n) !== -1;
+      return '<button class="filter-chip' + (on ? ' is-on' : '') + '" data-act="toggle-resource-need" data-need="' + esc(n) + '">' + (on ? ic('check') : '') + esc(n) + '</button>';
+    }).join('');
+
+    return '<div class="card card--pad">' +
+      '<div class="row row--between" style="margin-bottom:14px"><div class="eyebrow">' + (isEdit ? 'Edit resource' : 'New resource') + '</div>' +
+        (isEdit ? (active ? chip('Editing · ' + (d.name.split(' ')[0] || 'resource'), 'neutral') : chip('Archived','neutral','archive')) : chip('Draft','gold')) + '</div>' +
+      '<div class="stack gap-3">' +
+        field('Resource name', '<input class="input" id="rf-name" value="' + esc(d.name) + '" placeholder="e.g. UC Rural Transit">') +
+        '<div class="row gap-3">' +
+          field('Resource type', '<div class="select-wrap"><select class="select" id="rf-type">' + typeOpts + '</select>' + ic('chevron-down') + '</div>') +
+          field('County', '<div class="select-wrap"><select class="select" id="rf-county">' + countyOpts + '</select>' + ic('chevron-down') + '</div>') +
+        '</div>' +
+        field('City / town', '<input class="input" id="rf-city" value="' + esc(d.city) + '" placeholder="Cookeville">') +
+        '<div class="field"><span class="field-label">Support needs served <span style="color:var(--text-faint);font-weight:400">· drives participant matching</span></span>' +
+          '<div class="row gap-2 row--wrap">' + needToggles + '</div></div>' +
+        '<div class="row gap-3">' +
+          field('Contact', '<input class="input" id="rf-contact" value="' + esc(d.contact) + '" placeholder="(931) 555-0000">') +
+          field('Website URL', '<input class="input" id="rf-url" value="' + esc(d.url) + '" placeholder="provider.org">') +
+        '</div>' +
+        field('Notes (staff-facing)', '<input class="input" id="rf-note" value="' + esc(d.note) + '" placeholder="Hours, eligibility, capacity…">') +
+      '</div>' +
+      '<div class="row row--between" style="margin-top:16px">' +
+        (isEdit ? '<button class="btn btn--primary" data-act="toggle-resource-active" data-id="' + S.resource.id + '">' + (active ? 'Archive' : 'Reactivate') + '</button>' : '<span></span>') +
+        '<div class="row gap-2"><button class="btn btn--ghost" data-act="cancel-resource">Cancel</button>' +
+          '<button class="btn btn--brand" data-act="save-resource">' + ic('check') + 'Save</button></div>' +
+      '</div></div>';
+  }
+
+  function resourceMatchCard() {
+    var needOpts = D.resourceNeeds.map(function (n) { return '<option' + (n===S.matchNeed?' selected':'') + '>' + esc(n) + '</option>'; }).join('');
+    var countyOpts = ['Putnam','White','Overton','Fentress'].map(function (c) { return '<option' + (c===S.matchCounty?' selected':'') + '>' + esc(c) + '</option>'; }).join('');
+    countyOpts += '<option' + (S.matchCounty==='Any'?' selected':'') + '>Any</option>';
+
+    var matches = S.resources.filter(function (r) {
+      return r.active && r.needs.indexOf(S.matchNeed) !== -1 && (S.matchCounty === 'Any' || r.county === S.matchCounty);
+    });
+    var matchHtml = matches.length ? matches.map(function (r) {
+      return '<div class="queue-item" style="padding:12px 14px">' +
+        '<div class="row row--between"><b style="font-size:13.5px;color:var(--text-heading)">' + esc(r.name) + '</b>' +
+          chip(r.type, RES_TYPE_TONE[r.type] || 'neutral', RES_TYPE_ICON[r.type]) + '</div>' +
+        '<div class="muted" style="font-size:12px;margin:6px 0 0">' + ic('map-pin') + ' ' + esc(r.city + ', ' + r.county) + ' · ' + esc(r.contact) + '</div>' +
+        '<div class="muted" style="font-size:12px;margin-top:4px">' + esc(r.note) + '</div></div>';
+    }).join('') : '<div class="empty" style="padding:22px">' + ic('search-x') + '<div>No active resource serves this need in this location yet.</div></div>';
+
+    return '<div class="card card--pad" style="margin-top:18px">' +
+      '<div class="row row--between row--wrap gap-3" style="margin-bottom:14px;align-items:flex-end">' +
+        '<div><div class="eyebrow" style="color:var(--cpp-blue-600)">Participant matching preview</div>' +
+          '<div class="muted" style="font-size:13px;margin-top:3px">Simulate service surfacing — pick a barrier need and location a participant might have.</div></div>' +
+        '<div class="row gap-2">' +
+          '<div class="select-wrap"><select class="select" data-act-change="set-match-need" style="width:auto;padding-right:30px">' + needOpts + '</select>' + ic('chevron-down') + '</div>' +
+          '<div class="select-wrap"><select class="select" data-act-change="set-match-county" style="width:auto;padding-right:30px">' + countyOpts + '</select>' + ic('chevron-down') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="row gap-2 row--wrap" style="margin-bottom:2px"><span class="eyebrow" style="align-self:center">Surfaced to participant</span>' + chip(matches.length + ' match' + (matches.length===1?'':'es'), matches.length?'ok':'neutral') + '</div>' +
+      '<div class="stack gap-2" style="margin-top:12px">' + matchHtml + '</div>' +
+      '<div class="note note--info" style="margin-top:12px">This is exactly what the participant/service-matching engine sees: only <b>active</b> resources whose served needs and location fit. Archived resources never surface here.</div></div>';
+  }
+
+  /* ---------------------------------------------------------- *
    *  REPORTING  (1n)
    * ---------------------------------------------------------- */
   function reportingView() {
@@ -1460,6 +1620,22 @@ CPP.currentUser = { name: 'Dana K.', initials: 'DK', email: 'dana.k@uclwdb.org' 
     };
   }
 
+  // Pull the resource editor's live input values into the draft so a re-render
+  // (e.g. toggling a served-need chip) never discards typed-but-unsaved text.
+  function syncResourceDraftFromForm() {
+    var d = S.resourceDraft, el;
+    if ((el = document.getElementById('rf-name'))) d.name = el.value;
+    if ((el = document.getElementById('rf-type'))) d.type = el.value;
+    if ((el = document.getElementById('rf-county'))) d.county = el.value;
+    if ((el = document.getElementById('rf-city'))) d.city = el.value;
+    if ((el = document.getElementById('rf-contact'))) d.contact = el.value;
+    if ((el = document.getElementById('rf-url'))) d.url = el.value;
+    if ((el = document.getElementById('rf-note'))) d.note = el.value;
+  }
+  function blankResourceDraft() {
+    return { name:'', type:D.resourceTypes[0], county:'Putnam', city:'', contact:'', url:'', note:'', needs:[] };
+  }
+
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]');
     if (!t) return;
@@ -1543,6 +1719,42 @@ CPP.currentUser = { name: 'Dana K.', initials: 'DK', email: 'dana.k@uclwdb.org' 
         if (pt) { pt.active = !pt.active; } render(); toast(pt && pt.active ? 'Program reactivated' : 'Program deactivated · hidden from job-seekers', 'info', 'eye-off'); break;
       }
 
+      case 'new-resource': S.resource = { mode: 'create', id: null }; S.resourceDraft = blankResourceDraft(); render(); break;
+      case 'edit-resource': {
+        var re = S.resources.filter(function (x) { return x.id === id; })[0];
+        S.resource = { mode: 'edit', id: id };
+        S.resourceDraft = re ? { name:re.name, type:re.type, county:re.county, city:re.city, contact:re.contact, url:re.url, note:re.note, needs:re.needs.slice() } : blankResourceDraft();
+        render(); break;
+      }
+      case 'cancel-resource': S.resource = { mode: null, id: null }; render(); break;
+      case 'toggle-resource-need': {
+        syncResourceDraftFromForm();  // keep typed text before we re-render
+        var nd = t.getAttribute('data-need'); var ix = S.resourceDraft.needs.indexOf(nd);
+        if (ix === -1) S.resourceDraft.needs.push(nd); else S.resourceDraft.needs.splice(ix, 1);
+        render(); break;
+      }
+      case 'filter-resource-type': { var rt = t.getAttribute('data-type'); S.resourceType = (rt === S.resourceType || rt === '') ? null : rt; render(); break; }
+      case 'toggle-show-archived': e.preventDefault(); S.resourceShowArchived = !S.resourceShowArchived; render(); break;
+      case 'save-resource': {
+        syncResourceDraftFromForm();
+        var rf = S.resourceDraft;
+        if (!rf.name.trim()) { toast('Resource name is required', 'info', 'triangle-alert'); break; }
+        if (!rf.needs.length) { toast('Select at least one support need served', 'info', 'triangle-alert'); break; }
+        if (rf.url && !/^([\w-]+\.)+[\w-]+(\/.*)?$/.test(rf.url.replace(/^https?:\/\//,''))) { toast('Website URL looks malformed', 'info', 'triangle-alert'); break; }
+        if (S.resource.mode === 'edit') {
+          var rex = S.resources.filter(function (x) { return x.id === S.resource.id; })[0];
+          if (rex) { rex.name=rf.name; rex.type=rf.type; rex.county=rf.county; rex.city=rf.city; rex.contact=rf.contact; rex.url=rf.url; rex.note=rf.note; rex.needs=rf.needs.slice(); }
+        } else {
+          S.resources.push({ id:'lr'+Date.now(), name:rf.name, type:rf.type, needs:rf.needs.slice(), county:rf.county, city:rf.city, contact:rf.contact, url:rf.url, note:rf.note, active:true });
+        }
+        S.resource = { mode: null, id: null }; render(); toast('Resource saved · available for participant matching', 'ok', 'check-circle-2'); break;
+      }
+      case 'toggle-resource-active': {
+        var rta = S.resources.filter(function (x) { return x.id === id; })[0];
+        if (rta) rta.active = !rta.active; render();
+        toast(rta && rta.active ? 'Resource reactivated · surfacing to participants' : 'Resource archived · kept in history, hidden from matching', 'info', rta && rta.active ? 'eye' : 'archive'); break;
+      }
+
       case 'add-ajc-tag': { var at = S.ajc.filter(function (x) { return x.id === id; })[0]; if (at) at.tags.push('New service'); render(); break; }
       case 'toggle-ajc-live': { var al = S.ajc.filter(function (x) { return x.id === id; })[0]; if (al) al.live = !al.live; render(); break; }
       case 'add-ajc-location': { S.ajc.push({ id:'a'+Date.now(), name:'New AJC center', live:false, address:'Address pending match', hours:['Hours TBD'], tags:[] }); render(); toast('Location draft added', 'info', 'map-pin'); break; }
@@ -1598,7 +1810,9 @@ CPP.currentUser = { name: 'Dana K.', initials: 'DK', email: 'dana.k@uclwdb.org' 
     if (el.getAttribute('data-act-change') === 'set-role') {
       S.role = el.value; S.route = D.landingByRole[S.role] || 'dashboard'; S.profileId = null; render();
       toast('Viewing as ' + D.roles[S.role].name + ' — sidebar reflects their access', 'info', 'user-cog');
-    } else if (el.getAttribute('data-act-change') === 'report-fmt') { S.reportFmt = el.value; }
+    } else if (el.getAttribute('data-act-change') === 'set-match-need') { S.matchNeed = el.value; render(); }
+    else if (el.getAttribute('data-act-change') === 'set-match-county') { S.matchCounty = el.value; render(); }
+    else if (el.getAttribute('data-act-change') === 'report-fmt') { S.reportFmt = el.value; }
   });
 
   // OTP auto-advance
