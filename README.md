@@ -93,4 +93,4 @@ shadows, uppercase slate eyebrow labels, Sora display + Inter body, Lucide (stro
 - Data is in-memory (edits reset on reload) — this is a prototype, not wired to a backend.
 - Natural follow-ons the wireframe itself suggests: a mobile version of the referral queue,
   empty/error states for the directory, and the Case Manager's restricted sidebar (already
-  demoable via the role switcher).
+  demoable via the role switcher). 
